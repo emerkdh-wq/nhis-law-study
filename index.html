@@ -108,6 +108,14 @@ body.edit .bl.cu{outline:2px dashed var(--accent)}
 .set label{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px}
 .set input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
 .fsrow{display:flex;gap:6px;align-items:center}
+.v8{font:600 11px "Noto Sans KR";color:#fff;background:light-dark(#c2410c,#ea580c);border:0;border-radius:5px;padding:2px 6px;cursor:pointer;min-height:22px}
+.cl h4{margin:16px 0 6px;font-size:14px;color:var(--accent)}
+.cl h4:first-child{margin-top:0}
+.ci{display:block;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 8px;cursor:pointer;font-size:14px;line-height:1.6;color:var(--ink)}
+.ci.hl{border-color:light-dark(#c2410c,#ea580c);box-shadow:0 0 0 2px light-dark(#fed7aa,#7c2d12)}
+.ci .jo{font-weight:700}.ci .pg{color:var(--muted);font-size:12px;margin-left:6px}
+.ci b{color:light-dark(#c2410c,#fb923c)}
+.ci.nolink{cursor:default}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
 .toast.show{opacity:1;pointer-events:auto}
 .toast button{background:none;border:0;color:inherit;text-decoration:underline;margin-left:8px;cursor:pointer;min-height:32px}
@@ -123,6 +131,7 @@ body.edit .bl.cu{outline:2px dashed var(--accent)}
     <h1>건강보험법령</h1>
     <input id="q" class="search" type="search" placeholder="조문·단어 검색 (예: 41조, 소멸시효)" aria-label="검색">
     <button id="bmBtn" class="ib" aria-pressed="false">빈칸</button>
+    <button id="chgBtn" class="ib">수정내역</button>
     <button id="setBtn" class="ib" aria-label="설정">⚙︎</button>
   </div>
   <nav class="chaps" id="chaps"></nav>
@@ -170,7 +179,7 @@ const st={
   showD:LS.get('showD',true), showR:LS.get('showR',true), fs:LS.get('fs',17)
 };
 const revealed=new Set();
-let D, A={}, kids={}, DOC={};
+let D, A={}, kids={}, DOC={}, CHGID={};
 
 const CAT={
   num:/\d+월\s?\d+일|\d+월\s?말일|\d+분의\s?\d+|\d+(?:\.\d+)?\s?(?:천만|백만|만|억|천)?\s?원|\d+(?:\.\d+)?\s?(?:년|개월|일|시간|회|명|세|배|퍼센트|%)/,
@@ -234,7 +243,7 @@ function para(s,pid,ctx,kind){
 const KN={L:'',D:'영 ',R:'규칙 ',J:'',I:'',S:''};
 function artHTML(a,ctx){
   const k=a.id[0];
-  let h='<div class="art" data-a="'+a.id+'"><div class="ah"><span class="no">'+KN[k]+esc(a.no)+'</span><span>('+esc(a.title)+')</span></div>';
+  let h='<div class="art" data-a="'+a.id+'"><div class="ah"><span class="no">'+KN[k]+esc(a.no)+'</span><span>('+esc(a.title)+')</span>'+(CHGID[a.id]?'<button class="v8" data-c="'+a.id+'">v8 수정</button>':'')+'</div>';
   a.p.forEach((pp,i)=>{
     const t=txt(pp[1]);
     h+='<div class="p'+(t==='삭제'||/삭제$/.test(t)&&t.length<12?' del':'')+'" data-l="'+pp[0]+'">'+para(pp[1],a.id+'.'+i,ctx,k)+'</div>';
@@ -358,6 +367,7 @@ function wordAt(x,y){
   return s.slice(a,b);
 }
 $('#main').addEventListener('click',e=>{
+  const v=e.target.closest('.v8');if(v){openChg(v.dataset.c,true);return}
   const r=e.target.closest('.ref');
   if(r){e.preventDefault();if(r.dataset.b)openByeol(r.dataset.b,true);else openRef(r.dataset.r,true);return}
   const bl=e.target.closest('.bl');
@@ -416,6 +426,14 @@ function showSheet(){
   const top=stack[stack.length-1];if(!top)return closeSheet();
   const body=$('#sBody');
   $('#sBack').style.visibility=stack.length>1?'visible':'hidden';
+  if(top.t==='c'){
+    $('#sTitle').textContent='수정내역 (합본 v7 → v8)';
+    body.innerHTML=chgHTML(top.id);
+    $('#sGo').style.display='none';
+    document.getElementById('sheetWrap').classList.add('open');
+    const hl=body.querySelector('.ci.hl');body.scrollTop=hl?hl.offsetTop-60:0;
+    return;
+  }
   if(top.t==='a'){
     const a=art(top.id);
     const kind=({L:'법',D:'시행령',R:'시행규칙'})[a.id[0]]||DOC[a.id[0]].name;
@@ -441,8 +459,25 @@ function showSheet(){
   body.scrollTop=0;
   document.getElementById('sheetWrap').classList.add('open');
 }
+function openChg(id,fresh){if(fresh)stack.length=0;stack.push({t:'c',id:id||null});showSheet()}
+function md(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
+function chgHTML(hid){
+  const KNM={L:'법률 (법률 제21687호, 2027. 1. 1. 시행)',D:'시행령 (대통령령 제36867호)',R:'시행규칙 (보건복지부령 제1202호)'};
+  let h='<div class="cl"><div class="note" style="margin-bottom:12px">지은합본 v7을 최신 법령으로 고친 v8의 변경 목록입니다. 쪽수는 합본 쪽 번호이고, 항목을 누르면 해당 조문이 열립니다.</div>';
+  for(const k of ['L','D','R']){
+    const list=D.chg.filter(c=>c.k===k);if(!list.length)continue;
+    h+='<h4>'+esc(KNM[k])+'</h4>';
+    for(const c of list){
+      const id=c.ids[0];
+      h+='<button class="ci'+(id?'':' nolink')+(hid&&c.ids.includes(hid)?' hl':'')+'"'+(id?' data-r="'+id+'"':'')+'><span class="jo">'+md(c.jo)+'</span><span class="pg">'+esc(c.page)+'쪽</span><br>'+md(c.desc)+'</button>';
+    }
+  }
+  if(D.chgNotes.length){h+='<h4>반영하지 못한 부분</h4>'+D.chgNotes.map(n=>'<div class="ci nolink">'+md(n)+'</div>').join('')}
+  return h+'</div>';
+}
+$('#chgBtn').onclick=()=>openChg(null,true);
 function closeSheet(){stack.length=0;document.getElementById('sheetWrap').classList.remove('open')}
-$('#sBody').addEventListener('click',e=>{const r=e.target.closest('.ref');if(!r)return;if(r.dataset.b)openByeol(r.dataset.b);else openRef(r.dataset.r)});
+$('#sBody').addEventListener('click',e=>{const ci=e.target.closest('.ci[data-r]');if(ci){openRef(ci.dataset.r);return}const v=e.target.closest('.v8');if(v){openChg(v.dataset.c);return}const r=e.target.closest('.ref');if(!r)return;if(r.dataset.b)openByeol(r.dataset.b);else openRef(r.dataset.r)});
 $('#sBack').onclick=()=>{stack.pop();showSheet()};
 $('#sClose').onclick=closeSheet;$('#sheetBg').onclick=closeSheet;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
@@ -485,6 +520,7 @@ fetch('data.json').then(r=>r.json()).then(d=>{
   for(const a of d.dec){const p=d.dpar[a.id];(kids[p]||(kids[p]={D:[],R:[]})).D.push(a)}
   for(const a of d.rule){const p=d.rpar[a.id];(kids[p]||(kids[p]={D:[],R:[]})).R.push(a)}
   for(const doc of d.docs){DOC[doc.key]=doc;for(const a of doc.arts)A[a.id]=a}
+  for(const c of (d.chg||[]))for(const i of c.ids)CHGID[i]=1;
   const hk=decodeURIComponent(location.hash.slice(1));
   const hk0=hk.replace(/^ch-/,'')[0];if(DOC[hk0])st.tab=hk0;else if(/^[LDR]/.test(hk0||''))st.tab='law';
   if(st.tab!=='law'&&!DOC[st.tab])st.tab='law';
