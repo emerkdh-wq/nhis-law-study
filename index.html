@@ -469,7 +469,7 @@ function chgHTML(hid){
     h+='<h4>'+esc(KNM[k])+'</h4>';
     for(const c of list){
       const id=c.ids[0];
-      h+='<button class="ci'+(id?'':' nolink')+(hid&&c.ids.includes(hid)?' hl':'')+'"'+(id?' data-r="'+id+'"':'')+'><span class="jo">'+md(c.jo)+'</span><span class="pg">'+esc(c.page)+'쪽</span><br>'+md(c.desc)+'</button>';
+      h+='<button class="ci'+(id?'':' nolink')+(hid&&c.ids.includes(hid)?' hl':'')+'"'+(id?' data-r="'+id+'"':'')+'><span class="jo">'+md(c.jo)+'</span><span class="pg">'+esc(/^\d/.test(c.page)?c.page.replace(/^(\S+)/,'$1쪽'):c.page)+'</span><br>'+md(c.desc)+'</button>';
     }
   }
   if(D.chgNotes.length){h+='<h4>반영하지 못한 부분</h4>'+D.chgNotes.map(n=>'<div class="ci nolink">'+md(n)+'</div>').join('')}
