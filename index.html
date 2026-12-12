@@ -119,6 +119,9 @@ ins.in{text-decoration:none;background:light-dark(#fff1c2,#4a3b0a);border-bottom
 .ci .jo{font-weight:700}.ci .pg{color:var(--muted);font-size:12px;margin-left:6px}
 .ci b{color:light-dark(#c2410c,#fb923c)}
 .ci.nolink{cursor:default}
+.ci.jump{padding:9px 12px;margin-bottom:6px}
+.ci.jump .v8{min-height:0;padding:1px 5px}
+.ci.delt{color:var(--muted)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
 .toast.show{opacity:1;pointer-events:auto}
 .toast button{background:none;border:0;color:inherit;text-decoration:underline;margin-left:8px;cursor:pointer;min-height:32px}
@@ -325,10 +328,36 @@ function navHTML(){
   const tabs=[['law','법령'],...D.docs.map(d=>[d.key,d.name])];
   const ch=st.tab==='law'?D.ch:DOC[st.tab].ch;
   $('#chaps').innerHTML=tabs.map(t=>'<button class="tab" data-tab="'+t[0]+'" aria-pressed="'+(st.tab===t[0])+'">'+esc(t[1])+'</button>').join('')+'<span class="tsep"></span>'+
-    ch.map(c=>'<a href="#ch-'+c[1]+'">'+esc(c[0].replace(/^제(\d+)장\s*/,'$1. '))+'</a>').join('');
+    ch.map((c,i)=>'<a href="#ch-'+c[1]+'" data-ci="'+i+'">'+esc(c[0].replace(/^제(\d+)장\s*/,'$1. '))+'</a>').join('');
 }
 function setTab(t){if(st.tab===t)return;st.tab=t;LS.set('tab',t);st.wrongOnly=false;navHTML();rerender(false);window.scrollTo(0,0)}
-$('#chaps').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)setTab(b.dataset.tab)});
+$('#chaps').addEventListener('click',e=>{
+  const b=e.target.closest('.tab');if(b){setTab(b.dataset.tab);return}
+  const c=e.target.closest('a[data-ci]');if(c){e.preventDefault();stack.length=0;stack.push({t:'ch',id:+c.dataset.ci});showSheet()}
+});
+function chArts(ci){
+  const arts=st.tab==='law'?D.law:DOC[st.tab].arts, ch=st.tab==='law'?D.ch:DOC[st.tab].ch;
+  const s=arts.findIndex(a=>a.id===ch[ci][1]), n=ch[ci+1]?arts.findIndex(a=>a.id===ch[ci+1][1]):arts.length;
+  return arts.slice(s,n);
+}
+function chHTML(ci){
+  const ch=st.tab==='law'?D.ch:DOC[st.tab].ch;
+  let h='<div class="cl"><button class="ci jump" data-go="ch-'+ch[ci][1]+'"><span class="jo">장 처음으로</span></button>';
+  for(const a of chArts(ci)){
+    const ds=st.tab==='law'?(kids[a.id]?.D||[]):[], rs=st.tab==='law'?(kids[a.id]?.R||[]):[];
+    const sub=[...ds.map(x=>'영 '+x.no),...rs.map(x=>'규칙 '+x.no)];
+    h+='<button class="ci jump'+(a.title==='삭제'?' delt':'')+'" data-go="'+a.id+'"><span class="jo">'+esc(a.no)+'</span> '+esc(a.title)+(CHGID[a.id]?' <span class="v8">v8</span>':'')+(sub.length?'<br><span class="pg" style="margin:0">'+esc(sub.join(' · '))+'</span>':'')+'</button>';
+  }
+  return h+'</div>';
+}
+function goTo(id){
+  closeSheet();
+  if(st.q||st.wrongOnly){st.q='';$('#q').value='';st.wrongOnly=false;rerender(false)}
+  const el=document.getElementById(id);if(!el)return;
+  const top=el.getBoundingClientRect().top+window.scrollY-document.querySelector('.top').offsetHeight-8;
+  window.scrollTo({top,behavior:'auto'});
+  history.replaceState(null,'','#'+id);
+}
 
 // ---------- UI state ----------
 function syncUI(){
@@ -437,6 +466,14 @@ function showSheet(){
   const top=stack[stack.length-1];if(!top)return closeSheet();
   const body=$('#sBody');
   $('#sBack').style.visibility=stack.length>1?'visible':'hidden';
+  if(top.t==='ch'){
+    const ch=st.tab==='law'?D.ch:DOC[st.tab].ch;
+    $('#sTitle').textContent=ch[top.id][0];
+    body.innerHTML=chHTML(top.id);
+    $('#sGo').style.display='none';
+    document.getElementById('sheetWrap').classList.add('open');
+    body.scrollTop=0;return;
+  }
   if(top.t==='c'){
     $('#sTitle').textContent='수정내역 (합본 v7 → v8)';
     body.innerHTML=chgHTML(top.id);
@@ -488,7 +525,7 @@ function chgHTML(hid){
 }
 $('#chgBtn').onclick=()=>openChg(null,true);
 function closeSheet(){stack.length=0;document.getElementById('sheetWrap').classList.remove('open')}
-$('#sBody').addEventListener('click',e=>{const ci=e.target.closest('.ci[data-r]');if(ci){openRef(ci.dataset.r);return}const v=e.target.closest('.v8');if(v){openChg(v.dataset.c);return}const r=e.target.closest('.ref');if(!r)return;if(r.dataset.b)openByeol(r.dataset.b);else openRef(r.dataset.r)});
+$('#sBody').addEventListener('click',e=>{const jp=e.target.closest('.ci.jump');if(jp){goTo(jp.dataset.go);return}const ci=e.target.closest('.ci[data-r]');if(ci){openRef(ci.dataset.r);return}const v=e.target.closest('.v8');if(v){openChg(v.dataset.c);return}const r=e.target.closest('.ref');if(!r)return;if(r.dataset.b)openByeol(r.dataset.b);else openRef(r.dataset.r)});
 $('#sBack').onclick=()=>{stack.pop();showSheet()};
 $('#sClose').onclick=closeSheet;$('#sheetBg').onclick=closeSheet;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
