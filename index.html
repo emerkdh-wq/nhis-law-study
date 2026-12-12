@@ -108,6 +108,9 @@ body.edit .bl.cu{outline:2px dashed var(--accent)}
 .set label{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px}
 .set input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
 .fsrow{display:flex;gap:6px;align-items:center}
+del.dl{color:var(--bad);background:var(--bad-bg);text-decoration:line-through;text-decoration-thickness:1.5px;border-radius:3px;padding:0 2px}
+ins.in{text-decoration:none;background:light-dark(#fff1c2,#4a3b0a);border-bottom:2px solid light-dark(#e0a100,#d4a017);border-radius:3px;padding:0 1px}
+.p.gone{opacity:.9}
 .v8{font:600 11px "Noto Sans KR";color:#fff;background:light-dark(#c2410c,#ea580c);border:0;border-radius:5px;padding:2px 6px;cursor:pointer;min-height:22px}
 .cl h4{margin:16px 0 6px;font-size:14px;color:var(--accent)}
 .cl h4:first-child{margin-top:0}
@@ -175,7 +178,7 @@ const st={
   bm:false, edit:false, showAll:false, wrongOnly:false, q:'',
   cats:LS.get('cats',{num:true,deleg:true,subj:false,lim:false,duty:false,cus:true}),
   wrong:LS.get('wrong',{}), cus:LS.get('cus',{}),
-  tab:LS.get('tab','law'),
+  tab:LS.get('tab','law'), showChg:LS.get('showChg',true),
   showD:LS.get('showD',true), showR:LS.get('showR',true), fs:LS.get('fs',17)
 };
 const revealed=new Set();
@@ -238,15 +241,23 @@ function deco(t,qre){
 }
 function para(s,pid,ctx,kind){
   if(typeof s==='string') return inline(s,pid,ctx,kind);
-  return s.map(x=>typeof x==='string'?inline(x,pid,ctx,kind):'<button class="ref" data-r="'+x.r+'">'+deco(x.t,null)+'</button>').join('');
+  return s.map(x=>{
+    if(typeof x==='string') return inline(x,pid,ctx,kind);
+    if(x.x==='del') return st.showChg?'<del class="dl">'+esc(x.t)+'</del>':'';
+    let h=x.r?'<button class="ref" data-r="'+x.r+'">'+deco(x.t,null)+'</button>':inline(x.t,pid,ctx,kind);
+    return x.x==='ins'&&st.showChg?'<ins class="in">'+h+'</ins>':h;
+  }).join('');
 }
 const KN={L:'',D:'영 ',R:'규칙 ',J:'',I:'',S:''};
 function artHTML(a,ctx){
   const k=a.id[0];
   let h='<div class="art" data-a="'+a.id+'"><div class="ah"><span class="no">'+KN[k]+esc(a.no)+'</span><span>('+esc(a.title)+')</span>'+(CHGID[a.id]?'<button class="v8" data-c="'+a.id+'">v8 수정</button>':'')+'</div>';
-  a.p.forEach((pp,i)=>{
+  let i=0;
+  a.p.forEach(pp=>{
+    if(pp[2]==='gone'){ if(st.showChg) h+='<div class="p gone" data-l="'+pp[0]+'"><del class="dl">'+esc(txt(pp[1]))+'</del></div>'; return; }
     const t=txt(pp[1]);
     h+='<div class="p'+(t==='삭제'||/삭제$/.test(t)&&t.length<12?' del':'')+'" data-l="'+pp[0]+'">'+para(pp[1],a.id+'.'+i,ctx,k)+'</div>';
+    i++;
   });
   if(!a.p.length) h+='<div class="p del" data-l="0">삭제</div>';
   return h+'</div>';
@@ -463,7 +474,7 @@ function openChg(id,fresh){if(fresh)stack.length=0;stack.push({t:'c',id:id||null
 function md(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
 function chgHTML(hid){
   const KNM={L:'법률 (법률 제21687호, 2027. 1. 1. 시행)',D:'시행령 (대통령령 제36867호)',R:'시행규칙 (보건복지부령 제1202호)'};
-  let h='<div class="cl"><div class="note" style="margin-bottom:12px">지은합본 v7을 최신 법령으로 고친 v8의 변경 목록입니다. 쪽수는 합본 쪽 번호이고, 항목을 누르면 해당 조문이 열립니다.</div>';
+  let h='<div class="cl"><div class="note" style="margin-bottom:12px">지은합본 v7을 최신 법령으로 고친 v8의 변경 목록입니다. 쪽수는 합본 쪽 번호이고, 항목을 누르면 해당 조문이 열립니다. 조문에서는 <del class="dl">삭제된 내용</del>은 취소선, <ins class="in">추가된 내용</ins>은 밑줄로 표시됩니다(⚙︎에서 끌 수 있음).</div>';
   for(const k of ['L','D','R']){
     const list=D.chg.filter(c=>c.k===k);if(!list.length)continue;
     h+='<h4>'+esc(KNM[k])+'</h4>';
@@ -499,6 +510,7 @@ $('#setBtn').onclick=()=>{
     '<div class="fsrow"><span style="flex:1">글자 크기</span><button class="ib" id="fsm">가−</button><b id="fsv" style="min-width:3em;text-align:center">'+st.fs+'</b><button class="ib" id="fsp">가+</button></div>'+
     '<label>시행령 함께 보기 <input type="checkbox" id="cD" '+(st.showD?'checked':'')+'></label>'+
     '<label>시행규칙 함께 보기 <input type="checkbox" id="cR" '+(st.showR?'checked':'')+'></label>'+
+    '<label>v8 수정 표시 (삭제 취소선·추가 밑줄) <input type="checkbox" id="cC" '+(st.showChg?'checked':'')+'></label>'+
     '<button class="ib" id="clrW">틀림 표시 모두 지우기</button>'+
     '<button class="ib" id="clrC">내가 만든 빈칸 모두 지우기</button>'+
     '<div class="note">기준 법령<br>· '+esc(D.src.L)+'<br>· '+esc(D.src.D)+'<br>· '+esc(D.src.R)+D.docs.map(d=>'<br>· '+esc(d.src)).join('')+'<br>조문 본문은 국가법령정보센터 원문에서 가져왔고, 개정 연혁 표시(&lt;개정 …&gt;)는 뺐습니다. 시행령 별표는 합본 그림입니다. 틀림 표시와 내 빈칸은 이 기기의 브라우저에만 저장됩니다.</div>'+
@@ -506,6 +518,7 @@ $('#setBtn').onclick=()=>{
   const fs=d=>{st.fs=Math.min(24,Math.max(13,st.fs+d));LS.set('fs',st.fs);$('#fsv').textContent=st.fs;syncUI()};
   $('#fsm').onclick=()=>fs(-1);$('#fsp').onclick=()=>fs(1);
   $('#cD').onchange=e=>{st.showD=e.target.checked;LS.set('showD',st.showD);rerender(true)};
+  $('#cC').onchange=e=>{st.showChg=e.target.checked;LS.set('showChg',st.showChg);rerender(true)};
   $('#cR').onchange=e=>{st.showR=e.target.checked;LS.set('showR',st.showR);rerender(true)};
   let armW=false,armC=false;
   $('#clrW').onclick=e=>{if(!armW){armW=true;e.target.textContent='한 번 더 누르면 지웁니다';return}st.wrong={};LS.set('wrong',st.wrong);rerender(true);e.target.textContent='지웠습니다'};
