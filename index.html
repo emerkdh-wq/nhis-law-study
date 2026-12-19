@@ -224,8 +224,11 @@ function inline(text,pid,ctx,kind){
     const w=m[0];
     if(p.c==='bx'){
       const k=w.replace(/별표\s?/,'');
-      const bk=(kind==='R'?'R':'D')+k, bm=kind==='R'?D.rbyeol:D.byeol;
-      out+=bm&&bm[k]?'<button class="ref bx" data-b="'+esc(bk)+'">'+esc(w)+'</button>':esc(w);
+      const pre=text.slice(Math.max(0,m.index-14),m.index);
+      const ext=/」\s*$/.test(pre);
+      const lv=/영\s*$/.test(pre)?'D':/규칙\s*$/.test(pre)?'R':(kind==='R'?'R':'D');
+      const bk=lv+k, bm=lv==='R'?D.rbyeol:D.byeol;
+      out+=!ext&&bm&&bm[k]?'<button class="ref bx" data-b="'+esc(bk)+'">'+esc(w)+'</button>':esc(w);
     }else{
       const o=ctx.occ[w]=(ctx.occ[w]||0)+1;
       const id=pid+'|'+w+'|'+o;
