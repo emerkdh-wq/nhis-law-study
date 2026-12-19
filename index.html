@@ -209,7 +209,7 @@ function inline(text,pid,ctx,kind){
     if(cu.length) pats.push({c:'cu',re:cu.slice().sort((a,b)=>b.length-a.length).map(reEsc).join('|')});
     for(const c of ['num','deleg','subj','lim','duty']) if(st.cats[c]) pats.push({c,re:CAT[c].source});
   }
-  if(kind==='D') pats.push({c:'bx',re:'별표\\s?\\d+(?:의\\d+)?'});
+  if(kind==='D'||kind==='R') pats.push({c:'bx',re:'별표\\s?\\d+(?:의\\d+)?'});
   const qre=st.q?reEsc(st.q):null;
   if(!pats.length) return deco(text,qre);
   const big=new RegExp(pats.map((p,i)=>'(?<g'+i+'>'+p.re+')').join('|'),'g');
@@ -224,7 +224,8 @@ function inline(text,pid,ctx,kind){
     const w=m[0];
     if(p.c==='bx'){
       const k=w.replace(/별표\s?/,'');
-      out+=D.byeol[k]?'<button class="ref bx" data-b="'+esc(k)+'">'+esc(w)+'</button>':esc(w);
+      const bk=(kind==='R'?'R':'D')+k, bm=kind==='R'?D.rbyeol:D.byeol;
+      out+=bm&&bm[k]?'<button class="ref bx" data-b="'+esc(bk)+'">'+esc(w)+'</button>':esc(w);
     }else{
       const o=ctx.occ[w]=(ctx.occ[w]||0)+1;
       const id=pid+'|'+w+'|'+o;
@@ -498,10 +499,10 @@ function showSheet(){
     body.innerHTML=h+'</div>';
     $('#sGo').style.display='';
   }else{
-    const imgs=D.byeol[top.id];
-    $('#sTitle').textContent='시행령 [별표 '+top.id+']';
-    body.innerHTML=(top.id==='2'?'<div class="warn">주의: 별표 2는 합본(v7) 그림입니다. 대통령령 제36867호(2026. 11. 30.)로 바뀐 희귀난치성질환자 부담률 등은 반영되지 않았습니다.</div>':'')+
-      imgs.map(m=>'<img loading="lazy" src="'+esc(m.src)+'" width="'+m.w+'" height="'+m.h+'" alt="별표 '+esc(top.id)+' (합본 '+m.page+'쪽)">').join('');
+    const isR=top.id[0]==='R', bid=top.id.slice(1);
+    const imgs=(isR?D.rbyeol:D.byeol)[bid]||[];
+    $('#sTitle').textContent=(isR?'시행규칙':'시행령')+' [별표 '+bid+']';
+    body.innerHTML=imgs.map(m=>'<img loading="lazy" src="'+esc(m.src)+'" width="'+m.w+'" height="'+m.h+'" alt="'+(isR?'시행규칙':'시행령')+' 별표 '+esc(bid)+' ('+m.page+'쪽)">').join('')||'<div class="empty">별표 이미지가 없습니다.</div>';
     $('#sGo').style.display='none';
   }
   body.scrollTop=0;
