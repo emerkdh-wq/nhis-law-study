@@ -190,9 +190,9 @@ const st={
   cats:LS.get('cats',{num:true,deleg:true,subj:false,lim:false,duty:false,cus:true}),
   wrong:LS.get('wrong',{}), cus:LS.get('cus',{}),
   tab:LS.get('tab','law'), showChg:LS.get('showChg',true),
-  showD:LS.get('showD',true), bxOpen:LS.get('bxOpen',false), showR:LS.get('showR',true), fs:LS.get('fs',17)
+  showD:LS.get('showD',true), bxFold:LS.get('bxFold',false), showR:LS.get('showR',true), fs:LS.get('fs',17)
 };
-const revealed=new Set(), bxOpened=new Set();
+const revealed=new Set(), bxFlip=new Set();
 let D, A={}, kids={}, DOC={}, CHGID={};
 
 const CAT={
@@ -281,7 +281,7 @@ function bxHTML(id){
   // 합본처럼 관련 시행령 조문 바로 아래에 별표를 접어서 붙인다
   const ks=(D.dbx||{})[id];if(!ks) return '';
   return ks.map(k=>{const ms=D.byeol[k]||[];if(!ms.length) return '';
-    return '<details class="bxd" data-aid="'+esc(id)+'" data-bk="'+esc(k)+'"'+(st.bxOpen||bxOpened.has(id+'|'+k)?' open':'')+'><summary>〈 시행령 별표 '+esc(k)+' 〉 '+esc((D.btitle||{})[k]||'')+' <small>· '+ms.length+'쪽</small></summary><div class="bxi">'+
+    return '<details class="bxd" data-aid="'+esc(id)+'" data-bk="'+esc(k)+'"'+(st.bxFold===bxFlip.has(id+'|'+k)?' open':'')+'><summary>〈 시행령 별표 '+esc(k)+' 〉 '+esc((D.btitle||{})[k]||'')+' <small>· '+ms.length+'쪽</small></summary><div class="bxi">'+
       ms.map(m=>'<img loading="lazy" src="'+esc(m.src)+'" width="'+m.w+'" height="'+m.h+'" alt="시행령 별표 '+esc(k)+' ('+m.page+'쪽)">').join('')+'</div></details>'}).join('');
 }
 function blockText(a){let s=a.no+' '+a.title+' '+a.p.map(p=>txt(p[1])).join(' ');return s}
@@ -426,7 +426,7 @@ function wordAt(x,y){
   return s.slice(a,b);
 }
 // 별표 펼침 상태를 다시 그릴 때도 유지
-document.addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('bxd'))return;const key=(d.dataset.aid||'')+'|'+d.dataset.bk;d.open?bxOpened.add(key):bxOpened.delete(key)},true);
+document.addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('bxd'))return;const key=(d.dataset.aid||'')+'|'+d.dataset.bk;(d.open===st.bxFold)?bxFlip.add(key):bxFlip.delete(key)},true);
 $('#main').addEventListener('click',e=>{
   const v=e.target.closest('.v8');if(v){openChg(v.dataset.c,true);return}
   const r=e.target.closest('.ref');
@@ -567,17 +567,17 @@ $('#setBtn').onclick=()=>{
   $('#sBody').innerHTML='<div class="set">'+
     '<div class="fsrow"><span style="flex:1">글자 크기</span><button class="ib" id="fsm">가−</button><b id="fsv" style="min-width:3em;text-align:center">'+st.fs+'</b><button class="ib" id="fsp">가+</button></div>'+
     '<label>시행령 함께 보기 <input type="checkbox" id="cD" '+(st.showD?'checked':'')+'></label>'+
-    '<label>시행령 별표 펼쳐 두기 <input type="checkbox" id="cB" '+(st.bxOpen?'checked':'')+'></label>'+
+    '<label>시행령 별표 접어 두기 <input type="checkbox" id="cB" '+(st.bxFold?'checked':'')+'></label>'+
     '<label>시행규칙 함께 보기 <input type="checkbox" id="cR" '+(st.showR?'checked':'')+'></label>'+
     '<label>v8 수정 표시 (삭제 취소선·추가 밑줄) <input type="checkbox" id="cC" '+(st.showChg?'checked':'')+'></label>'+
     '<button class="ib" id="clrW">틀림 표시 모두 지우기</button>'+
     '<button class="ib" id="clrC">내가 만든 빈칸 모두 지우기</button>'+
-    '<div class="note">기준 법령<br>· '+esc(D.src.L)+'<br>· '+esc(D.src.D)+'<br>· '+esc(D.src.R)+D.docs.map(d=>'<br>· '+esc(d.src)).join('')+'<br>조문 본문은 국가법령정보센터 원문에서 가져왔고, 개정 연혁 표시(&lt;개정 …&gt;)는 뺐습니다. 시행령 별표는 공식 별표 PDF 그림이며, 합본처럼 관련 시행령 조문 바로 아래에 접혀 있습니다. 틀림 표시와 내 빈칸은 이 기기의 브라우저에만 저장됩니다.</div>'+
+    '<div class="note">기준 법령<br>· '+esc(D.src.L)+'<br>· '+esc(D.src.D)+'<br>· '+esc(D.src.R)+D.docs.map(d=>'<br>· '+esc(d.src)).join('')+'<br>조문 본문은 국가법령정보센터 원문에서 가져왔고, 개정 연혁 표시(&lt;개정 …&gt;)는 뺐습니다. 시행령 별표는 공식 별표 PDF 그림이며, 합본처럼 관련 시행령 조문 바로 아래에 펼쳐져 있습니다. 틀림 표시와 내 빈칸은 이 기기의 브라우저에만 저장됩니다.</div>'+
     '</div>';
   const fs=d=>{st.fs=Math.min(24,Math.max(13,st.fs+d));LS.set('fs',st.fs);$('#fsv').textContent=st.fs;syncUI()};
   $('#fsm').onclick=()=>fs(-1);$('#fsp').onclick=()=>fs(1);
   $('#cD').onchange=e=>{st.showD=e.target.checked;LS.set('showD',st.showD);rerender(true)};
-  $('#cB').onchange=e=>{st.bxOpen=e.target.checked;LS.set('bxOpen',st.bxOpen);bxOpened.clear();rerender(true)};
+  $('#cB').onchange=e=>{st.bxFold=e.target.checked;LS.set('bxFold',st.bxFold);bxFlip.clear();rerender(true)};
   $('#cC').onchange=e=>{st.showChg=e.target.checked;LS.set('showChg',st.showChg);rerender(true)};
   $('#cR').onchange=e=>{st.showR=e.target.checked;LS.set('showR',st.showR);rerender(true)};
   let armW=false,armC=false;
@@ -587,7 +587,7 @@ $('#setBtn').onclick=()=>{
 };
 
 // ---------- boot ----------
-fetch('data.json').then(r=>r.json()).then(d=>{
+fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   D=d;
   for(const a of [...d.law,...d.dec,...d.rule]) A[a.id]=a;
   for(const a of d.dec){const p=d.dpar[a.id];(kids[p]||(kids[p]={D:[],R:[]})).D.push(a)}
