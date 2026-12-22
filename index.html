@@ -136,6 +136,21 @@ ins.in{text-decoration:none;background:light-dark(#fff1c2,#4a3b0a);border-bottom
 .fab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:30;display:none;background:var(--accent);color:var(--bg);border:0;border-radius:999px;padding:12px 18px;font-weight:700;box-shadow:0 6px 20px rgb(0 0 0/.25);cursor:pointer;min-height:44px}
 .fab.show{display:block}
 .totop{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:18px;box-shadow:0 4px 14px rgb(0 0 0/.15)}
+.player{position:fixed;left:0;right:0;bottom:0;z-index:35;background:color-mix(in srgb,var(--card) 96%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);box-shadow:0 -6px 24px rgb(0 0 0/.12);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+.player[hidden]{display:none}
+.pl-in{max-width:760px;margin:0 auto}
+.pl-now{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 2px 6px}
+.pl-now b{color:var(--ink)}
+.pl-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pl-row select{height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:13px;padding:0 6px}
+.pl-row .ib{min-width:44px}
+.pl-main{background:var(--accent);color:var(--bg);border-color:var(--accent);min-width:56px!important;font-size:16px}
+.pl-row .chip[aria-pressed=true]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.pl-sp{flex:1}
+body.tts{padding-bottom:150px}
+body.tts .totop,body.tts .fab{bottom:calc(140px + env(safe-area-inset-bottom))}
+body.tts .ah{cursor:pointer}
+.speaking{background:color-mix(in srgb,var(--accent) 16%,transparent);border-radius:6px;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)}
 @media (max-width:420px){.bar h1{display:none}}
 </style>
 </head>
@@ -145,6 +160,7 @@ ins.in{text-decoration:none;background:light-dark(#fff1c2,#4a3b0a);border-bottom
     <h1>건강보험법령</h1>
     <input id="q" class="search" type="search" placeholder="조문·단어 검색 (예: 41조, 소멸시효)" aria-label="검색">
     <button id="bmBtn" class="ib" aria-pressed="false">빈칸</button>
+    <button id="ttsBtn" class="ib" aria-pressed="false" aria-label="듣기">🔊</button>
     <button id="chgBtn" class="ib">수정내역</button>
     <button id="setBtn" class="ib" aria-label="설정">⚙︎</button>
   </div>
@@ -176,6 +192,22 @@ ins.in{text-decoration:none;background:light-dark(#fff1c2,#4a3b0a);border-bottom
       <button class="ib" id="sClose" aria-label="닫기">✕</button>
     </div>
     <div class="sb" id="sBody"></div>
+  </div>
+</div>
+<div class="player" id="player" hidden>
+  <div class="pl-in">
+    <div class="pl-now" id="plNow">듣고 싶은 조문을 화면 위쪽에 두고 ▶를 누르세요. 조문 제목을 누르면 거기서부터 읽습니다.</div>
+    <div class="pl-row">
+      <button class="ib" id="plPrev" aria-label="이전 조문">⏮</button>
+      <button class="ib pl-main" id="plPlay" aria-label="재생">▶</button>
+      <button class="ib" id="plNext" aria-label="다음 조문">⏭</button>
+      <select id="plRate" aria-label="속도"><option value="0.8">0.8배</option><option value="1">1.0배</option><option value="1.2">1.2배</option><option value="1.5">1.5배</option></select>
+      <select id="plScope" aria-label="범위"><option value="all">끝까지</option><option value="ch">이 장 반복</option><option value="one">이 조 반복</option></select>
+      <button class="chip" id="plQuiz" aria-pressed="false">빈칸 퀴즈</button>
+      <select id="plGap" aria-label="빈칸 쉬는 시간"><option value="2">2초</option><option value="3">3초</option><option value="5">5초</option></select>
+      <span class="pl-sp"></span>
+      <button class="ib" id="plClose" aria-label="듣기 닫기">✕</button>
+    </div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -570,6 +602,7 @@ $('#setBtn').onclick=()=>{
     '<label>시행령 별표 접어 두기 <input type="checkbox" id="cB" '+(st.bxFold?'checked':'')+'></label>'+
     '<label>시행규칙 함께 보기 <input type="checkbox" id="cR" '+(st.showR?'checked':'')+'></label>'+
     '<label>v8 수정 표시 (삭제 취소선·추가 밑줄) <input type="checkbox" id="cC" '+(st.showChg?'checked':'')+'></label>'+
+    '<label>듣기 목소리 <select id="cV" style="max-width:55%;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)"></select></label>'+
     '<button class="ib" id="clrW">틀림 표시 모두 지우기</button>'+
     '<button class="ib" id="clrC">내가 만든 빈칸 모두 지우기</button>'+
     '<div class="note">기준 법령<br>· '+esc(D.src.L)+'<br>· '+esc(D.src.D)+'<br>· '+esc(D.src.R)+D.docs.map(d=>'<br>· '+esc(d.src)).join('')+'<br>조문 본문은 국가법령정보센터 원문에서 가져왔고, 개정 연혁 표시(&lt;개정 …&gt;)는 뺐습니다. 시행령 별표는 공식 별표 PDF 그림이며, 합본처럼 관련 시행령 조문 바로 아래에 펼쳐져 있습니다. 틀림 표시와 내 빈칸은 이 기기의 브라우저에만 저장됩니다.</div>'+
@@ -577,6 +610,9 @@ $('#setBtn').onclick=()=>{
   const fs=d=>{st.fs=Math.min(24,Math.max(13,st.fs+d));LS.set('fs',st.fs);$('#fsv').textContent=st.fs;syncUI()};
   $('#fsm').onclick=()=>fs(-1);$('#fsp').onclick=()=>fs(1);
   $('#cD').onchange=e=>{st.showD=e.target.checked;LS.set('showD',st.showD);rerender(true)};
+  const fillV=()=>{const vs=koVoices(),cur=pickVoice();$('#cV').innerHTML=vs.length?vs.map(v=>'<option'+(cur&&v.name===cur.name?' selected':'')+'>'+esc(v.name)+'</option>').join(''):'<option>한국어 음성 없음</option>'};
+  fillV();if(hasTTS&&!koVoices().length)speechSynthesis.addEventListener('voiceschanged',fillV,{once:true});
+  $('#cV').onchange=e=>{TT.voice=e.target.value;LS.set('ttsVoice',TT.voice);if(hasTTS){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('국민건강보험법');u.lang='ko-KR';u.rate=TT.rate;const v=pickVoice();if(v)u.voice=v;speechSynthesis.speak(u)}};
   $('#cB').onchange=e=>{st.bxFold=e.target.checked;LS.set('bxFold',st.bxFold);bxFlip.clear();rerender(true)};
   $('#cC').onchange=e=>{st.showChg=e.target.checked;LS.set('showChg',st.showChg);rerender(true)};
   $('#cR').onchange=e=>{st.showR=e.target.checked;LS.set('showR',st.showR);rerender(true)};
@@ -585,6 +621,142 @@ $('#setBtn').onclick=()=>{
   $('#clrC').onclick=e=>{if(!armC){armC=true;e.target.textContent='한 번 더 누르면 지웁니다';return}st.cus={};LS.set('cus',st.cus);rerender(true);e.target.textContent='지웠습니다'};
   document.getElementById('sheetWrap').classList.add('open');
 };
+
+// ---------- 듣기 (Web Speech API) ----------
+// 조문 → 시행령 → 시행규칙 순서로 읽는다. 빈칸 퀴즈: 빈칸 자리에서 '삐' → 쉼 → 정답.
+const TT={open:false,playing:false,run:0,ids:[],i:0,j:0,
+  rate:+LS.get('ttsRate',1),scope:LS.get('ttsScope','all'),quiz:LS.get('ttsQuiz',false),gap:+LS.get('ttsGap',3),voice:LS.get('ttsVoice',''),lock:null,ac:null};
+const hasTTS='speechSynthesis' in window;
+function koVoices(){return hasTTS?speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang)):[]}
+function pickVoice(){const vs=koVoices();return vs.find(v=>v.name===TT.voice)||vs.find(v=>/Yuna|유나|Google/.test(v.name))||vs[0]||null}
+function normTTS(t){
+  return t.replace(/^(\d+(?:의\d+)?)\.\s/,'$1호, ').replace(/^([가-하])\.\s/,'$1목, ').replace(/^(\d+)\)\s/,'$1), ')
+    .replace(/[\u2460-\u2473]/g,c=>(c.charCodeAt(0)-0x245F)+'항, ')
+    .replace(/[「」『』“”‘’"]/g,'').replace(/\s*[ㆍ·]\s*/g,', ').replace(/\s*[~∼]\s*/g,'부터 ')
+    .replace(/\s+/g,' ').trim();
+}
+function pText(pp){ // 현행문: 삭제 조각은 빼고 추가 조각은 넣는다
+  const s=pp[1];return typeof s==='string'?s:s.filter(x=>typeof x==='string'||x.x!=='del').map(x=>typeof x==='string'?x:x.t).join('');
+}
+function quizRe(pid){
+  const ps=[];const cu=(st.cats.cus&&st.cus[pid])||[];
+  if(cu.length) ps.push(cu.slice().sort((a,b)=>b.length-a.length).map(reEsc).join('|'));
+  for(const c of ['num','deleg','subj','lim','duty']) if(st.cats[c]) ps.push(CAT[c].source);
+  if(!ps.length) ps.push(CAT.num.source,CAT.deleg.source);
+  return new RegExp(ps.map(p=>'(?:'+p+')').join('|'),'g');
+}
+function splitQuiz(text,pid){ // [{t}|{q}] 조각
+  const re=quizRe(pid),out=[];let last=0,m;
+  while((m=re.exec(text))){
+    if(!m[0]){re.lastIndex++;continue}
+    const pre=text.slice(Math.max(0,m.index-1),m.index);if(/^\d/.test(m[0])&&(pre==='제'||/\d/.test(pre)))continue;
+    if(m.index>last) out.push({t:text.slice(last,m.index)});
+    out.push({q:m[0]});last=m.index+m[0].length;
+  }
+  if(last<text.length) out.push({t:text.slice(last)});
+  return out;
+}
+function ttsItems(lid){ // 한 법 조문 묶음의 읽을거리 [{el,label,parts}]
+  const sec=document.getElementById(lid);if(!sec) return [];
+  const items=[];
+  const one=(a,lead)=>{
+    const art=sec.querySelector('.art[data-a="'+a.id+'"]');if(!art) return;
+    const k=a.id[0], no=(k==='D'?'영 ':k==='R'?'규칙 ':'')+a.no;
+    items.push({el:art.querySelector('.ah'),label:no,parts:[{t:(lead?lead+'. ':'')+no.replace(/^영 /,'시행령 ').replace(/^규칙 /,'시행규칙 ')+', '+a.title+'.'}]});
+    const ps=[...art.querySelectorAll('.p:not(.gone)')];
+    const live=a.p.filter(pp=>pp[2]!=='gone');
+    if(!live.length){items.push({el:ps[0]||art,label:no,parts:[{t:'삭제.'}]});return}
+    live.forEach((pp,i)=>{const t=pText(pp);items.push({el:ps[i]||art,label:no,parts:TT.quiz?splitQuiz(t,a.id+'.'+i):[{t}]})});
+  };
+  one(A[lid]);
+  const ds=st.showD?(kids[lid]?.D||[]):[], rs=st.showR?(kids[lid]?.R||[]):[];
+  ds.forEach((d,i)=>one(d,i?'':'시행령'));
+  rs.forEach((r,i)=>one(r,i?'':'시행규칙'));
+  return items;
+}
+function chunks(t){ // 크롬이 긴 문장을 끊는 문제 → 문장·쉼표 단위로 자른다
+  t=normTTS(t);if(!t) return [];
+  const out=[];for(const s of t.split(/(?<=[다요함음]\.)\s+|(?<=[;:])\s+/)){
+    if(s.length<=140){out.push(s);continue}
+    let cur='';for(const w of s.split(/(?<=,)\s+/)){if((cur+' '+w).length>140&&cur){out.push(cur);cur=w}else cur=cur?cur+' '+w:w}
+    if(cur) out.push(cur);
+  }
+  return out.filter(x=>x.trim());
+}
+function say(t,run){return new Promise(res=>{
+  if(run!==TT.run) return res();
+  const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=TT.rate;const v=pickVoice();if(v)u.voice=v;
+  let done=false;const fin=()=>{if(!done){done=true;clearTimeout(w);res()}};
+  const w=setTimeout(fin,Math.max(8000,t.length*450/TT.rate)); // onend가 안 오는 브라우저 대비
+  u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);
+})}
+const wait=(ms,run)=>new Promise(r=>{const t0=Date.now();const f=()=>{if(run!==TT.run||Date.now()-t0>=ms)r();else setTimeout(f,100)};f()});
+function beep(){try{TT.ac=TT.ac||new (window.AudioContext||window.webkitAudioContext)();const o=TT.ac.createOscillator(),g=TT.ac.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(TT.ac.destination);o.start();o.stop(TT.ac.currentTime+.18)}catch(e){}}
+function mark(el){
+  document.querySelectorAll('.speaking').forEach(x=>x.classList.remove('speaking'));
+  if(!el) return;el.classList.add('speaking');
+  const r=el.getBoundingClientRect(),top=document.querySelector('.top').offsetHeight;
+  if(r.top<top+10||r.bottom>innerHeight-160) el.scrollIntoView({block:'center',behavior:'smooth'});
+}
+function ttsScopeIds(fromId){
+  const all=[...document.querySelectorAll('#main section.blk')].map(s=>s.id);
+  if(TT.scope==='one') return [fromId];
+  if(TT.scope==='ch'){const ci=D.ch.reduce((acc,c,i)=>D.law.findIndex(a=>a.id===c[1])<=D.law.findIndex(a=>a.id===fromId)?i:acc,0);
+    const ids=new Set(chArts(ci).map(a=>a.id));return all.filter(id=>ids.has(id))}
+  return all;
+}
+function visibleId(){const top=document.querySelector('.top').offsetHeight;for(const s of document.querySelectorAll('#main section.blk')){if(s.getBoundingClientRect().bottom>top+40)return s.id}return null}
+async function ttsPlay(){
+  const run=++TT.run;TT.playing=true;plUI();
+  try{TT.lock=await navigator.wakeLock?.request('screen')}catch(e){}
+  while(run===TT.run){
+    const id=TT.ids[TT.i];if(!id) break;
+    const items=ttsItems(id);
+    for(;TT.j<items.length&&run===TT.run;TT.j++){
+      const it=items[TT.j];mark(it.el);$('#plNow').innerHTML='<b>'+esc(A[id].no)+' '+esc(A[id].title)+'</b> · '+esc(it.label);
+      for(const p of it.parts){
+        if(run!==TT.run) break;
+        if(p.t!=null){for(const c of chunks(p.t)) await say(c,run)}
+        else{beep();await wait(TT.gap*1000,run);await say(normTTS(p.q),run)}
+      }
+    }
+    if(run!==TT.run) return;
+    TT.j=0;TT.i++;
+    if(TT.i>=TT.ids.length){if(TT.scope==='all') break;TT.i=0}
+    await wait(600,run);
+  }
+  if(run===TT.run) ttsStop(true);
+}
+function ttsPause(){TT.run++;TT.playing=false;speechSynthesis.cancel();TT.lock?.release?.();TT.lock=null;plUI()}
+function ttsStop(ended){ttsPause();if(ended){mark(null);$('#plNow').textContent='끝까지 읽었습니다.';TT.ids=[]}}
+function ttsStart(fromId){
+  if(!hasTTS){toast('이 브라우저는 음성 읽기를 지원하지 않습니다.');return}
+  if(st.tab!=='law'){toast('듣기는 법령 탭에서 쓸 수 있습니다.');return}
+  fromId=fromId||visibleId();if(!fromId)return;
+  ttsPause();TT.ids=ttsScopeIds(fromId);TT.i=Math.max(0,TT.ids.indexOf(fromId));TT.j=0;ttsPlay();
+}
+function ttsJump(d){if(!TT.ids.length){ttsStart();return}const was=TT.playing;ttsPause();TT.i=Math.min(TT.ids.length-1,Math.max(0,TT.i+d));TT.j=0;
+  const el=document.getElementById(TT.ids[TT.i]);if(el)mark(el.querySelector('.ah'));if(was)ttsPlay()}
+function plUI(){
+  $('#plPlay').textContent=TT.playing?'⏸':'▶';$('#plPlay').setAttribute('aria-label',TT.playing?'일시정지':'재생');
+  $('#plQuiz').setAttribute('aria-pressed',TT.quiz);$('#plGap').style.display=TT.quiz?'':'none';
+  $('#plRate').value=String(TT.rate);$('#plScope').value=TT.scope;$('#plGap').value=String(TT.gap);
+}
+function plOpen(on){TT.open=on;$('#player').hidden=!on;document.body.classList.toggle('tts',on);$('#ttsBtn').setAttribute('aria-pressed',on);if(!on){ttsPause();mark(null);TT.ids=[]}plUI()}
+$('#ttsBtn').onclick=()=>plOpen(!TT.open);
+$('#plClose').onclick=()=>plOpen(false);
+$('#plPlay').onclick=()=>{if(TT.playing)ttsPause();else if(TT.ids.length)ttsPlay();else ttsStart()};
+$('#plPrev').onclick=()=>ttsJump(-1);$('#plNext').onclick=()=>ttsJump(1);
+$('#plRate').onchange=e=>{TT.rate=+e.target.value;LS.set('ttsRate',TT.rate);if(TT.playing){ttsPause();ttsPlay()}};
+$('#plScope').onchange=e=>{TT.scope=e.target.value;LS.set('ttsScope',TT.scope);if(TT.ids.length){const id=TT.ids[TT.i],was=TT.playing;ttsPause();TT.ids=ttsScopeIds(id);TT.i=Math.max(0,TT.ids.indexOf(id));if(was)ttsPlay()}};
+$('#plQuiz').onclick=()=>{TT.quiz=!TT.quiz;LS.set('ttsQuiz',TT.quiz);plUI();if(TT.playing){ttsPause();ttsPlay()}};
+$('#plGap').onchange=e=>{TT.gap=+e.target.value;LS.set('ttsGap',TT.gap)};
+$('#main').addEventListener('click',e=>{ // 듣기 중에 조문 제목을 누르면 거기서부터
+  if(!TT.open) return;const ah=e.target.closest('.ah');if(!ah||e.target.closest('button'))return;
+  const sec=ah.closest('section.blk');if(!sec)return;e.stopPropagation();
+  const aid=ah.parentElement.dataset.a;ttsStart(sec.id);
+  if(aid!==sec.id){const k=ttsItems(sec.id).findIndex(it=>it.el===ah);if(k>0){ttsPause();TT.j=k;ttsPlay()}}
+},true);
 
 // ---------- boot ----------
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
