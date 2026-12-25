@@ -20,3 +20,7 @@ GitHub Pages로 배포합니다 (Settings → Pages → Branch: main, / (root)).
 ## 장별 퀴즈 (`quiz/`)
 
 제1~9장을 골라 객관식·OX·빈칸 채우기를 푸는 페이지입니다. 파일 하나(`quiz/index.html`)로 동작하며, 문제는 풀 때마다 조문에서 새로 만듭니다. 오답 노트와 정답률은 브라우저에만 저장됩니다. 조문 데이터가 파일 안에 들어 있어 `data.json`을 고치면 퀴즈도 다시 만들어야 합니다.
+
+## 조문 빈칸 채우기 (`blank/`)
+
+제1~9장을 골라 조문 전체를 보면서 빈칸을 채우는 페이지입니다. 빈칸 종류(숫자·기간, 위임, 주체, 핵심 용어 등)와 양을 고를 수 있고, 진도와 틀린 빈칸은 브라우저에만 저장됩니다. `data.json`이나 `tools/blank/app.html`을 고친 뒤에는 `python3 tools/blank/build.py`로 `blank/index.html`을 다시 만듭니다.

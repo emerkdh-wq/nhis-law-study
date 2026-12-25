@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>조문 빈칸 채우기 · 국민건강보험법령</title>
+<style>
+:root{color-scheme:light;--bg:#f7f4ee;--card:#fffdf9;--ink:#1f1d1a;--muted:#6f6a62;--line:#e3ddd2;--accent:#7a3b1d;--soft:#f3eee4;
+  --ok:#1f7a45;--okbg:#e3f4e9;--mid:#8a5a00;--midbg:#fff1d0;--bad:#b42318;--badbg:#fde8e6}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#16171a;--card:#1e2024;--ink:#e6e3dd;--muted:#9b978f;--line:#33363c;--accent:#e3a27c;--soft:#25272c;
+  --ok:#7ee2a8;--okbg:#163322;--mid:#f0c265;--midbg:#3a2d0c;--bad:#ff8a80;--badbg:#3a1d1b}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:780px;margin:0 auto;padding:16px 14px 110px}
+h1{font:700 21px "Noto Serif KR","AppleMyungjo",serif;color:var(--accent);margin:4px 0 2px}
+h2{font-size:14px;margin:20px 0 8px}
+h2:first-child{margin-top:0}
+.sub{color:var(--muted);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sp{flex:1}
+button,select{font:inherit;color:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px}
+button{cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pri{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:700}
+.chip{min-height:40px;border-radius:99px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:8px}
+.ch{text-align:left;padding:9px 13px;line-height:1.45}
+.ch b{display:block;font-size:15px}
+.ch small{color:var(--muted);font-size:12.5px}
+.ch[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--soft)}
+.ch[aria-pressed=true] b{color:var(--accent)}
+.bar{display:block;height:5px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--accent)}
+#jump{flex:1;min-width:0;max-width:100%}
+.at{font:700 19px "Noto Serif KR","AppleMyungjo",serif;margin:2px 0 10px}
+#body p{margin:0 0 5px;line-height:2.2}
+#body .l2{padding-left:1.1em}#body .l3{padding-left:2.2em}#body .l4{padding-left:3.3em}
+.b{font:inherit;line-height:1.5;min-height:0;display:inline-block;max-width:100%;padding:2px 7px;border:0;border-bottom:2px solid var(--accent);border-radius:6px 6px 0 0;background:var(--soft);color:var(--ink);text-align:center;vertical-align:baseline}
+input.b:focus{outline:2px solid var(--accent);background:var(--card)}
+input.b.try{border-color:var(--bad);background:var(--badbg)}
+.b.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok);font-weight:700}
+.b.late{border-color:var(--mid);background:var(--midbg);color:var(--mid);font-weight:700}
+.b.no{border-color:var(--bad);background:var(--badbg);color:var(--bad);font-weight:700}
+.b s{font-weight:400;opacity:.75;margin-right:5px}
+#msg{min-height:1.7em;font-size:14px;color:var(--muted);margin-top:8px}
+.foot{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:9px 12px calc(9px + env(safe-area-inset-bottom))}
+.foot .row{max-width:752px;margin:0 auto;flex-wrap:nowrap}
+.foot button{padding:0 12px;white-space:nowrap}
+.big{font:700 38px "Noto Serif KR",serif;color:var(--accent);line-height:1.3}
+.wl{list-style:none;padding:0;margin:0}
+.wl li{border-top:1px solid var(--line);padding:9px 0;font-size:14.5px}
+.wl small{display:block;color:var(--muted)}
+.wl mark{background:var(--badbg);color:var(--bad);font-weight:700;border-radius:4px;padding:0 4px}
+kbd{font:12px ui-monospace,monospace;border:1px solid var(--line);border-radius:4px;padding:0 4px}
+@media(hover:none){.keys{display:none}}
+@media(max-width:480px){.foot button{padding:0 10px;font-size:15px}.card{padding:14px}}
+</style>
+</head>
+<body>
+<main>
+  <section id="home">
+    <h1>조문 빈칸 채우기</h1>
+    <div class="sub">국민건강보험법 · 시행령 · 시행규칙, 2027. 1. 1. 시행 기준 (별표 제외)</div>
+    <div class="card row" id="resume" hidden><div class="sp"><b>풀던 곳이 있어요</b><div class="sub" id="resumeTxt"></div></div><button class="pri" id="resumeBtn">이어서 풀기</button></div>
+    <div class="card">
+      <h2>장 선택</h2>
+      <div class="row" style="margin-bottom:8px"><button class="chip" id="chAll">전체 선택</button><button class="chip" id="chNone">선택 해제</button></div>
+      <div class="chs" id="chs"></div>
+      <h2>범위</h2><div class="row" id="kinds"></div>
+      <h2>빈칸으로 만들 것</h2><div class="row" id="cats"></div>
+      <h2>빈칸 양</h2><div class="row" id="amt"></div>
+      <h2>푸는 방식</h2><div class="row" id="mode"></div>
+      <h2>순서</h2><div class="row" id="order"></div>
+      <div class="row" style="margin-top:20px"><button id="wrongBtn"></button><span class="sp"></span><button class="pri" id="go"></button></div>
+      <div class="sub" id="homeMsg" role="status"></div>
+    </div>
+  </section>
+
+  <section id="play" hidden>
+    <div class="row" style="flex-wrap:nowrap"><button id="quit">목록</button><select id="jump" aria-label="조문 이동"></select></div>
+    <div class="card">
+      <div class="row sub"><span id="where"></span><span class="sp"></span><span id="score"></span></div>
+      <div class="at" id="at"></div>
+      <div id="body"></div>
+      <div id="msg" role="status"></div>
+      <button class="chip" id="reroll">이 조문 빈칸 바꾸기</button>
+    </div>
+    <div class="sub keys"><kbd>Enter</kbd> 확인하고 다음 빈칸 · <kbd>Ctrl/⌘</kbd>+<kbd>Enter</kbd> 채점, 다음 조문 · <kbd>Alt</kbd>+<kbd>←</kbd><kbd>→</kbd> 조문 이동 · <kbd>Alt</kbd>+<kbd>H</kbd> 힌트</div>
+    <div class="foot"><div class="row"><button id="prev">← 이전</button><button id="hint">힌트</button><span class="sp"></span><button id="grade">채점</button><button id="next">다음 →</button></div></div>
+  </section>
+
+  <section id="end" hidden>
+    <h1>결과</h1>
+    <div class="card"><div class="big" id="endScore"></div><div class="sub" id="endSub"></div>
+      <div class="row" style="margin-top:14px"><button id="endHome">목록으로</button><button id="endBack">조문 다시 보기</button><button class="pri" id="endRetry">틀린 빈칸 다시 풀기</button></div></div>
+    <div class="card" id="endWrong"><h2>틀린 빈칸</h2><ul class="wl" id="wl"></ul></div>
+  </section>
+</main>
+<script>
+'use strict';
+const CH=/*__DATA__*/[];
+const $=id=>document.getElementById(id);
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+/* 로컬 파일이나 시크릿 모드에서 저장이 막혀도 풀이는 계속된다 */
+const LS={get(k,d){try{const v=localStorage.getItem('nhis-blank:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('nhis-blank:'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- 빈칸 찾기 ---------- */
+const NUM=String.raw`\d+월\s?\d+일|\d+월\s?말일|\d+분의\s?\d+|\d[\d,]*(?:\.\d+)?\s?(?:천만|백만|만|억|천)?\s?원|\d+(?:\.\d+)?\s?(?:년|개월|일|시간|회|명|세|배|퍼센트|%)`;
+const TERMS=`직장가입자 지역가입자 임의계속가입자 가입자 피부양자 사용자 근로자 교직원 공무원 세대주 사업장 보험자 수급권자 외국인등
+보수월액보험료 소득월액보험료 보수월액 소득월액 보험료율 보험료액 보험료등 보험료 재산보험료부과점수당 재산보험료부과점수 분할보험료
+요양급여비용 요양급여대상 요양급여 비급여대상 선별급여 공공정책급여비용 공공정책급여 보험급여 요양비등수급계좌 요양비등 요양비 부가급여 장애인보조기기 보조기기 건강검진 이용권
+본인일부부담금 본인부담상한액 상한금액 상대가치점수 치료재료 요양기관 준요양기관 전문요양기관 검진기관 의료기관 신분증명서 건강보험증
+종합계획 시행계획 정관 이사회 상임이사 비상임이사 징수이사 감사 과반수 출석위원 재적위원 준비금 결손처분 회계연도
+업무정지 과징금 과태료 가산금 연체금 징수금 체납처분비 체납처분 체납액 체납자 포상금 부당이득 분할납부 납부기한 납부의무자 납입고지 독촉장 신용카드등 제2차
+이의신청 심판청구 행정소송 심사청구 소멸시효 시효 구상권 적정성평가 인적사항등 자격취득 자격상실 체류자격 국내체류 공표
+질병 부상 예방 진단 치료 재활 출산 사망 고의 중대한 과실 소득 재산 생계`.split(/\s+/).filter(w=>w!=='중대한').sort((a,b)=>b.length-a.length);
+const CAT={
+  num:{n:'숫자·기간',w:6,re:new RegExp(NUM,'g'),ok:(p,s,w)=>!/[제\d,.]/.test(p[s-1]||'')&&!/^(19|20)\d\d\s?년$/.test(w)},
+  lim:{n:'이상·이하·지체 없이',w:4,re:/이상|이하|이내|초과|미만|지체\s?없이|즉시/g,
+    ok:(p,s,w)=>/^[지즉]/.test(w)||new RegExp('(?:'+NUM+'|기준|금액)\\s?$').test(p.slice(0,s))},
+  deleg:{n:'위임(대통령령 등)',w:3,re:/보건복지부장관이\s?정하여\s?고시하는|대통령령|보건복지부령/g,ok:()=>true},
+  subj:{n:'주체·기관',w:3,re:/보건복지부장관|국민건강보험공단|건강보험심사평가원|심사평가원|공단|이사장|시ㆍ도지사|[가-힣]{2,}위원회/g,ok:(p,s)=>!/[가-힣]/.test(p[s-1]||'')},
+  duty:{n:'의무·재량(하여야 한다 / 할 수 있다)',w:2,re:/하여야\s?한다|해야\s?한다|할\s?수\s?(?:있|없)다|아니\s?된다|안\s?된다/g,ok:()=>true},
+  term:{n:'핵심 용어',w:3,re:new RegExp('(?:'+TERMS.join('|')+')(?=$|[^가-힣]|(?:이|가|은|는|을|를|의|에|에게|에서|과|와|로|으로|도|만|이나|나|이란|란|별|마다|부터|까지)(?:[^가-힣]|$))','g'),
+    ok:(p,s)=>!/[가-힣]/.test(p[s-1]||'')}
+};
+const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
+const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function spots(p,cats){
+  const all=[];
+  for(const c of cats) for(const m of p.matchAll(CAT[c].re)) if(CAT[c].ok(p,m.index,m[0])) all.push({c,s:m.index,w:m[0]});
+  all.sort((a,b)=>a.s-b.s||b.w.length-a.w.length);
+  const out=[];let end=0;
+  for(const t of all) if(t.s>=end){out.push(t);end=t.s+t.w.length}
+  return out;
+}
+/* 같은 seed면 항상 같은 빈칸이 나온다. 그래서 저장은 seed와 답만 하면 된다 */
+function blanksOf(it,opt){
+  const a=ART[it.id];
+  if(it.only) return it.only.filter(o=>a.p[o.p]&&a.p[o.p][1].substr(o.s,o.w.length)===o.w);
+  const out=[];
+  a.p.forEach(([,p],pi)=>{
+    let ts=spots(p,opt.cats);const max=[1,2,1e9][opt.amt],r=rng(hash(it.id+'.'+pi+'.'+it.seed));
+    if(ts.length>max) ts=ts.map(t=>({t,k:Math.pow(r(),1/CAT[t.c].w)})).sort((x,y)=>y.k-x.k).slice(0,max).map(x=>x.t).sort((x,y)=>x.s-y.s);
+    for(const t of ts) out.push({p:pi,s:t.s,w:t.w,c:t.c});
+  });
+  return out;
+}
+const ART={},CHOF={};
+CH.forEach((c,ci)=>c.a.forEach(a=>{ART[a.i]=a;CHOF[a.i]=ci}));
+const norm=s=>s.replace(/[\s,.·ㆍ・“”"']/g,'').replace(/퍼센트/g,'%').toLowerCase();
+function same(v,w){
+  const x=norm(v),y=norm(w);
+  if(x===y) return true;
+  const alt={'보건복지부장관이정하여고시하는':['보건복지부장관이고시하는'],'하여야한다':['해야한다'],'해야한다':['하여야한다'],'아니된다':['안된다'],'안된다':['아니된다'],
+    '심사평가원':['건강보험심사평가원'],'공단':['국민건강보험공단']};
+  if((alt[y]||[]).includes(x)) return true;
+  const f=y.match(/^(\d+)분의(\d+)$/);
+  return !!f&&(x===f[2]+'/'+f[1]||(f[1]==='100'&&x===f[2]+'%'));
+}
+
+/* ---------- 설정 화면 ---------- */
+const KINDS={L:'법',D:'시행령',R:'시행규칙'};
+const set=Object.assign({chs:[0],kinds:['L','D','R'],cats:['num','lim','deleg','subj','term'],amt:1,mode:'type',order:'seq'},LS.get('set',{}));
+let rec=LS.get('rec',{}),wrong=LS.get('wrong',{}),S=LS.get('sess',null);
+if(S&&(!S.q||S.q.some(it=>!ART[it.id]))) S=null;
+const key=(id,b)=>id+'.'+b.p+'.'+b.s;
+function show(id){for(const s of ['home','play','end']) $(s).hidden=s!==id;scrollTo(0,0)}
+function chips(box,items,on,click){
+  $(box).replaceChildren(...items.map(([v,n])=>{const b=el('button','chip',n);b.setAttribute('aria-pressed',on(v));b.onclick=()=>{click(v);LS.set('set',set);home()};return b}));
+}
+const toggle=(arr,v)=>arr.includes(v)?arr.filter(x=>x!==v):[...arr,v];
+const inScope=a=>set.kinds.includes(a.i[0]);
+function wrongItems(filter){
+  const by={};
+  for(const k in wrong){const o=wrong[k];if(ART[o.id]&&filter(o))(by[o.id]||(by[o.id]=[])).push({p:o.p,s:o.s,w:o.w,c:o.c})}
+  const q=[];
+  CH.forEach(c=>c.a.forEach(a=>{if(by[a.i]){const it={id:a.i,seed:0,only:by[a.i].sort((x,y)=>x.p-y.p||x.s-y.s),r:{}};if(it.only=blanksOf(it),it.only.length)q.push(it)}}));
+  return q;
+}
+const wrongHere=o=>set.chs.includes(CHOF[o.id])&&set.kinds.includes(o.id[0]);
+function home(){
+  $('chs').replaceChildren(...CH.map((c,i)=>{
+    const as=c.a.filter(inScope),done=as.filter(a=>rec[a.i]);
+    const n=done.reduce((x,a)=>x+rec[a.i].n,0),ok=done.reduce((x,a)=>x+rec[a.i].ok,0);
+    const b=el('button','ch');b.setAttribute('aria-pressed',set.chs.includes(i));
+    const bar=el('span','bar'),f=el('i');f.style.width=(as.length?done.length/as.length*100:0)+'%';bar.append(f);
+    b.append(el('b','',c.n),el('small','',done.length+'/'+as.length+'개 조문'+(n?' · 정답률 '+Math.round(ok/n*100)+'%':'')),bar);
+    b.onclick=()=>{set.chs=toggle(set.chs,i).sort((x,y)=>x-y);LS.set('set',set);home()};
+    return b;
+  }));
+  chips('kinds',Object.entries(KINDS),v=>set.kinds.includes(v),v=>set.kinds=toggle(set.kinds,v));
+  chips('cats',Object.entries(CAT).map(([k,c])=>[k,c.n]),v=>set.cats.includes(v),v=>set.cats=toggle(set.cats,v));
+  chips('amt',[[0,'적게 (문단당 1개)'],[1,'보통 (문단당 2개)'],[2,'전부']],v=>set.amt===v,v=>set.amt=v);
+  chips('mode',[['type','직접 입력'],['tap','눌러서 확인']],v=>set.mode===v,v=>set.mode=v);
+  chips('order',[['seq','조문 순서대로'],['rand','무작위']],v=>set.order===v,v=>set.order=v);
+  const cnt=CH.reduce((x,c,i)=>x+(set.chs.includes(i)?c.a.filter(inScope).length:0),0);
+  const w=wrongItems(wrongHere).reduce((x,it)=>x+it.only.length,0);
+  $('wrongBtn').textContent='틀린 빈칸 '+w+'개 복습';$('wrongBtn').disabled=!w;
+  const why=!set.chs.length?'장을 하나 이상 골라 주세요.':!set.kinds.length?'범위를 하나 이상 골라 주세요.':!set.cats.length?'빈칸으로 만들 것을 하나 이상 골라 주세요.':'';
+  $('go').textContent='시작';$('go').disabled=!!why;$('homeMsg').textContent=why||'고른 범위에 조문 '+cnt+'개가 있어요. 빈칸이 없는 조문은 건너뜁니다.';
+  const live=S&&!S.fin;
+  $('resume').hidden=!live;
+  if(live) $('resumeTxt').textContent=label(S.q[S.i])+' · '+(S.i+1)+'/'+S.q.length;
+}
+const label=it=>{const a=ART[it.id];return a.n+' ('+a.t+')'};
+function start(q,review){
+  if(!q.length){$('homeMsg').textContent='이 조건으로는 만들 수 있는 빈칸이 없어요. 빈칸 종류를 더 골라 주세요.';return}
+  S={q,i:0,opt:{cats:set.cats.slice(),amt:set.amt,mode:set.mode},review:!!review,fin:false};
+  show('play');fillJump();render(true);
+}
+$('go').onclick=()=>{
+  const opt={cats:set.cats,amt:set.amt},q=[];
+  for(const ci of set.chs) for(const a of CH[ci].a) if(inScope(a)){const it={id:a.i,seed:Math.floor(Math.random()*1e9),r:{}};if(blanksOf(it,opt).length)q.push(it)}
+  if(set.order==='rand') for(let k=q.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[q[k],q[j]]=[q[j],q[k]]}
+  start(q);
+};
+$('wrongBtn').onclick=()=>start(wrongItems(wrongHere),true);
+$('resumeBtn').onclick=()=>{show('play');fillJump();render(true)};
+$('chAll').onclick=()=>{set.chs=CH.map((_,i)=>i);LS.set('set',set);home()};
+$('chNone').onclick=()=>{set.chs=[];LS.set('set',set);home()};
+
+/* ---------- 풀이 화면 ----------
+   it.r[빈칸번호] = {v:입력값, t:틀린 횟수, h:힌트 글자 수, st:'ok'|'late'|'no'} */
+let B=[],lastFocus=0;
+const cur=()=>S.q[S.i];
+const save=()=>LS.set('sess',S);
+const R=i=>cur().r[i]||(cur().r[i]={});
+const complete=(it,n)=>{for(let i=0;i<n;i++) if(!it.r[i]||!it.r[i].st) return false;return n>0};
+function fillJump(){
+  $('jump').replaceChildren(...S.q.map((it,i)=>{const o=el('option','',(it.done?'✓ ':'')+label(it));o.value=i;return o}));
+}
+function render(focus){
+  const it=cur(),a=ART[it.id];B=blanksOf(it,S.opt);lastFocus=0;
+  $('where').textContent=CH[CHOF[it.id]].n+(S.review?' · 복습':'')+' · '+(S.i+1)+'/'+S.q.length;
+  $('at').textContent=label(it);$('jump').value=S.i;
+  $('body').replaceChildren(...a.p.map(([lv,p],pi)=>{
+    const e=el('p','l'+lv);let last=0;
+    B.forEach((b,i)=>{if(b.p!==pi)return;e.append(p.slice(last,b.s),blankEl(i));last=b.s+b.w.length});
+    e.append(p.slice(last));return e;
+  }));
+  $('hint').hidden=S.opt.mode==='tap';$('reroll').hidden=!!it.only;
+  $('grade').textContent=S.opt.mode==='tap'?'모두 보기':'채점';
+  $('msg').textContent=S.opt.mode==='tap'?'빈칸을 누르면 정답이 보여요. 몰랐던 것은 한 번 더 누르세요.':'';
+  status();save();scrollTo(0,0);
+  if(focus&&S.opt.mode==='type'&&!it.done&&matchMedia('(hover:hover)').matches) focusBlank(0);
+}
+function blankEl(i){
+  const b=B[i],r=cur().r[i]||{};let e;
+  const w=Math.min(14,Math.max(3.5,b.w.length*1.05+1.2));
+  if(r.st){
+    e=el(S.opt.mode==='tap'?'button':'span','b '+r.st);
+    if(r.st==='no'&&r.v&&S.opt.mode==='type') e.append(el('s','',r.v));
+    e.append(b.w);
+    if(S.opt.mode==='tap') e.onclick=()=>{r.st=r.st==='no'?'ok':'no';swap(i);after()};
+  }else if(S.opt.mode==='tap'){
+    e=el('button','b','\u00a0');e.style.width=w+'em';e.setAttribute('aria-label','빈칸 '+(i+1)+' 정답 보기');
+    e.onclick=()=>{R(i).st='ok';swap(i);after()};
+  }else{
+    e=el('input','b'+(r.t?' try':''));e.type='text';e.value=r.v||'';e.style.width=w+'em';
+    e.autocomplete='off';e.spellcheck=false;e.setAttribute('autocapitalize','off');e.enterKeyHint='next';e.setAttribute('aria-label','빈칸 '+(i+1));
+    if(r.h) e.placeholder=hintText(b.w,r.h);
+    e.oninput=()=>{R(i).v=e.value;e.classList.remove('try')};
+    e.onchange=save;e.onfocus=()=>{lastFocus=i};
+    e.onkeydown=ev=>{
+      if(ev.key!=='Enter'||ev.isComposing||ev.keyCode===229) return;   // 한글 조합 중 Enter는 무시
+      ev.preventDefault();if(ev.repeat||ev.ctrlKey||ev.metaKey) return;
+      check(i);
+    };
+  }
+  e.dataset.i=i;return e;
+}
+const node=i=>$('body').querySelector('[data-i="'+i+'"]');
+const swap=i=>node(i).replaceWith(blankEl(i));
+const hintText=(w,h)=>[...w].map((c,k)=>k<h||c===' '?c:'○').join('');
+function focusBlank(from){
+  for(let k=0;k<B.length;k++){const i=(from+k)%B.length;if(!R(i).st){node(i).focus();return}}
+}
+function check(i){
+  const r=R(i),e=node(i),v=e.value.trim();r.v=v;
+  if(!v){focusBlank(i+1);return}
+  if(same(v,B[i].w)){r.st=r.t||r.h?'late':'ok';$('msg').textContent=''}
+  else{
+    r.t=(r.t||0)+1;
+    if(r.t<2){
+      e.classList.add('try');e.select();save();
+      $('msg').textContent=B[i].c==='num'&&/^[\d.,]+$/.test(v)?'단위까지 써 주세요. 한 번 더 쓸 수 있어요.':'틀렸어요. 한 번 더 쓸 수 있어요.';
+      return;
+    }
+    r.st='no';$('msg').textContent='정답은 “'+B[i].w+'”이에요.';
+  }
+  swap(i);after();
+  if(cur().done) $('next').focus(); else focusBlank(i+1);
+}
+function gradeAll(){
+  if(cur().done) return;
+  B.forEach((b,i)=>{
+    const r=R(i);if(r.st) return;
+    if(S.opt.mode==='tap') r.st='ok';
+    else r.st=same(r.v||'',b.w)?(r.t||r.h?'late':'ok'):'no';
+    swap(i);
+  });
+  if(S.opt.mode==='tap') $('msg').textContent='몰랐던 빈칸만 누르면 틀린 빈칸으로 저장돼요.';
+  after();$('next').focus();
+}
+function after(){
+  const it=cur();
+  if(complete(it,B.length)){
+    it.done=true;
+    const ok=B.filter((b,i)=>R(i).st==='ok').length;
+    if(!it.only) rec[it.id]={ok,n:B.length};
+    B.forEach((b,i)=>{const k=key(it.id,b);if(R(i).st==='ok') delete wrong[k];else wrong[k]={id:it.id,p:b.p,s:b.s,w:b.w,c:b.c}});
+    LS.set('rec',rec);LS.set('wrong',wrong);
+    $('jump').options[S.i].textContent='✓ '+label(it);
+    if(S.opt.mode==='type') $('msg').textContent='이 조문 '+B.length+'개 중 '+ok+'개를 한 번에 맞혔어요.';
+  }
+  status();save();
+}
+function status(){
+  const it=cur(),d=!!it.done;let left=0;
+  B.forEach((b,i)=>{if(!it.r[i]||!it.r[i].st)left++});
+  $('score').textContent=d?'맞음 '+B.filter((b,i)=>it.r[i].st==='ok').length+'/'+B.length:'남은 빈칸 '+left;
+  $('grade').disabled=$('hint').disabled=d;
+  $('grade').className=d?'':'pri';$('next').className=d?'pri':'';
+  $('prev').disabled=S.i===0;$('next').textContent=S.i===S.q.length-1?'결과 보기':'다음 →';
+}
+function go(i){
+  if(i<0) return;
+  if(i>=S.q.length){finish();return}
+  S.i=i;render(true);
+}
+function hint(){
+  if(S.opt.mode==='tap'||cur().done) return;
+  let i=lastFocus;if(R(i).st) i=B.findIndex((b,k)=>!R(k).st);
+  const r=R(i),e=node(i);r.h=Math.min((r.h||0)+1,B[i].w.length);r.v='';e.value='';e.placeholder=hintText(B[i].w,r.h);
+  $('msg').textContent='힌트를 본 빈칸은 맞혀도 복습 목록에 남아요.';e.focus();save();
+}
+$('grade').onclick=gradeAll;$('hint').onclick=hint;
+$('prev').onclick=()=>go(S.i-1);$('next').onclick=()=>go(S.i+1);
+$('jump').onchange=e=>go(+e.target.value);
+$('quit').onclick=()=>{home();show('home')};
+$('reroll').onclick=()=>{const it=cur();it.seed=Math.floor(Math.random()*1e9);it.r={};it.done=false;$('jump').options[S.i].textContent=label(it);render(true)};
+addEventListener('keydown',e=>{
+  if($('play').hidden||e.isComposing||e.repeat) return;
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();cur().done?go(S.i+1):gradeAll()}
+  else if(e.altKey&&e.key==='ArrowLeft'){e.preventDefault();go(S.i-1)}
+  else if(e.altKey&&e.key==='ArrowRight'){e.preventDefault();go(S.i+1)}
+  else if(e.altKey&&e.code==='KeyH'){e.preventDefault();hint()}
+});
+
+/* ---------- 결과 ---------- */
+function finish(){
+  let n=0,ok=0,arts=0;const li=[];
+  for(const it of S.q){
+    if(!it.done) continue;
+    arts++;
+    blanksOf(it,S.opt).forEach((b,i)=>{
+      n++;if(it.r[i].st==='ok'){ok++;return}
+      const p=ART[it.id].p[b.p][1],x=Math.max(0,b.s-45),y=Math.min(p.length,b.s+b.w.length+45),e=el('li');
+      e.append(el('small','',label(it)),(x?'… ':'')+p.slice(x,b.s),el('mark','',b.w),p.slice(b.s+b.w.length,y)+(y<p.length?' …':''));li.push(e);
+    });
+  }
+  S.fin=arts===S.q.length;save();
+  $('endScore').textContent=n?Math.round(ok/n*100)+'점':'아직 채점한 조문이 없어요';
+  $('endSub').textContent='채점한 조문 '+arts+'/'+S.q.length+'개 · 빈칸 '+n+'개 중 '+ok+'개를 한 번에 맞힘';
+  $('wl').replaceChildren(...li);$('endWrong').hidden=$('endRetry').hidden=!li.length;
+  show('end');
+}
+$('endHome').onclick=()=>{home();show('home')};
+$('endBack').onclick=()=>{show('play');render(false)};
+$('endRetry').onclick=()=>{
+  const keys=new Set();
+  for(const it of S.q) if(it.done) blanksOf(it,S.opt).forEach((b,i)=>{if(it.r[i].st!=='ok')keys.add(key(it.id,b))});
+  start(wrongItems(o=>keys.has(key(o.id,o))),true);
+};
+home();
+</script>
+</body>
+</html>
