@@ -46,6 +46,7 @@ thead th,.big thead th:first-child{background:var(--soft)}
 .big tbody th button{font-weight:700}
 .big tr.first>*{border-top:2px solid var(--accent)}
 .g{display:block;font-size:12px;font-weight:700;color:var(--accent)}
+.jo{display:block;font-size:12px;font-weight:400;color:var(--accent);margin-top:2px}
 .none{color:var(--muted)}
 .cv.hid{background:var(--hid)}
 .cv.hid button>*{visibility:hidden}
@@ -162,14 +163,14 @@ function drawTable(){
   let prev='';
   const rows=DB.com.map(c=>{
     const first=c.g!==prev&&prev?' class="first"':'';prev=c.g;
-    return '<tr'+first+'><th scope="row" class="cv"><button data-cell="'+c.k+'.bl"><span class="g">'+esc(c.g)+'</span><span>'+nameH(c)+'</span></button></th>'+
-      DB.cols.map(([f])=>cell('<span>'+esc(c[f][0])+'</span>',c[f][1]?'data-cell="'+c.k+'.'+f+'"':'data-none',c[f][1]?'':'none')).join('')+'</tr>';
+    return '<tr'+first+'><th scope="row" class="cv"><button data-cell="'+c.k+'.bl"><span class="g">'+esc(c.g)+'</span><span>'+nameH(c)+'</span><span class="jo">'+esc(c.ref)+'</span></button></th>'+
+      DB.cols.map(([f])=>cell('<span>'+esc(c[f][0])+'</span>'+(c[f][1]?'<span class="jo">'+esc(full(c[f][1]))+'</span>':''),c[f][1]?'data-cell="'+c.k+'.'+f+'"':'data-none',c[f][1]?'':'none')).join('')+'</tr>';
   }).join('');
-  const mem=DB.com.map(c=>'<section><h3>'+nameH(c)+'</h3><table><tbody>'+
+  const mem=DB.com.map(c=>'<section><h3>'+nameH(c)+' <span class="jo">'+esc(c.memref.split(/,\s*/).map(full).join(', '))+'</span></h3><table><tbody>'+
     c.mem.map(m=>'<tr><td>'+esc(m[0])+'</td>'+cell('<span>'+esc(m[1])+'</span>','data-refs="'+esc(c.memref)+'"')+'</tr>').join('')+
     '</tbody></table><div class="cv tip"><button data-none><span>'+esc(c.tip)+'</span></button></div></section>').join('');
   $('#table').innerHTML=tools+
-    '<div class="hint">칸을 누르면 근거 조문이 나옵니다. 열 제목을 누르면 그 열만 가려지고, 가린 칸을 누르면 답이 보입니다.</div>'+
+    '<div class="hint">칸 아래 작은 글씨가 근거 조문이고, 칸을 누르면 원문이 나옵니다. 열 제목을 누르면 그 열만 가려지고, 가린 칸을 누르면 답이 보입니다.</div>'+
     '<div class="scroll"><table class="big">'+head(['위원회'].concat(DB.cols.map(c=>c[1])))+'<tbody>'+rows+'</tbody></table></div>'+
     '<div class="memo"><b>'+esc(DB.exec.nm)+'</b> <button class="chip" data-ref="'+DB.exec.ref+'" style="min-height:32px">'+full(DB.exec.ref)+'</button><br>'+esc(DB.exec.t)+'</div>'+
     '<h2>위원 구성</h2><div class="sub">위원장을 뺀 인원입니다(진료심사평가의 상근 90명은 위원장 포함). 재정운영과 공표심의는 위원 중에서 위원장을 뽑으므로 합계가 곧 정원입니다.</div><div class="mems">'+mem+'</div>';
