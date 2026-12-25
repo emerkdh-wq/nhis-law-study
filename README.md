@@ -24,3 +24,9 @@ GitHub Pages로 배포합니다 (Settings → Pages → Branch: main, / (root)).
 ## 조문 빈칸 채우기 (`blank/`)
 
 제1~9장을 골라 조문 전체를 보면서 빈칸을 채우는 페이지입니다. 빈칸 종류(숫자·기간, 위임, 주체, 핵심 용어 등)와 양을 고를 수 있고, 진도와 틀린 빈칸은 브라우저에만 저장됩니다. `data.json`이나 `tools/blank/app.html`을 고친 뒤에는 `python3 tools/blank/build.py`로 `blank/index.html`을 다시 만듭니다.
+
+## 위원회 비교표와 퀴즈 (`committee/`)
+
+법·시행령·시행규칙에 나오는 위원회 12곳(이의신청위원회는 공단·심평원을 따로 셈)과 임원추천위원회를 정리한 페이지입니다. 탭은 비교표, 묶음(같은 값끼리), 짝 비교(헷갈리는 것끼리), 퀴즈입니다. 표는 가리고 외울 수 있고, 비교표의 칸을 누르면 근거 조문이 열립니다. 오답 노트는 브라우저에만 저장됩니다.
+
+내용은 `tools/committee/content.py`에 있습니다. `data.json`이나 이 파일을 고친 뒤 `python3 tools/committee/build.py`를 실행하면 인용한 원문이 현행 조문에 있는지 확인하고 `committee/index.html`을 다시 만듭니다. 개정으로 원문이 바뀌면 어느 칸을 고쳐야 하는지 알려 주고 멈춥니다.

@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>위원회 비교표와 퀴즈 · 국민건강보험법령</title>
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f7f4ee,#16171a);--card:light-dark(#fffdf9,#1e2024);--ink:light-dark(#1f1d1a,#e6e3dd);
+  --muted:light-dark(#6f6a62,#9b978f);--line:light-dark(#e3ddd2,#33363c);--accent:light-dark(#7a3b1d,#e3a27c);
+  --ok:light-dark(#1f7a45,#7ee2a8);--ok-bg:light-dark(#e3f4e9,#163322);--bad:light-dark(#b42318,#ff8a80);--bad-bg:light-dark(#fde8e6,#3a1d1b);
+  --soft:light-dark(#f3eee4,#25272c);--hid:light-dark(#e4d9c6,#3a3d44)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:1080px;margin:0 auto;padding:16px 14px 80px}
+h1{font:700 20px "Noto Serif KR","AppleMyungjo",serif;color:var(--accent);margin:4px 0 2px}
+h2{font-size:17px;margin:26px 0 4px}
+h3{font-size:13px;color:var(--muted);margin:16px 0 6px}
+h3:first-child{margin-top:0}
+.sub{color:var(--muted);font-size:13px}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button.pri{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:700}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 0}
+.tabs button{padding:0 4px;font-size:15px}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.chip{min-height:40px;border-radius:999px;font-size:14px;padding:0 13px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+.quizw{max-width:720px;margin:0 auto}
+
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:8px 0}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;line-height:1.45}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:0;text-align:left;vertical-align:top}
+tr>:last-child{border-right:0}
+tbody:last-child tr:last-child>*{border-bottom:0}
+table button{display:block;width:100%;min-height:44px;height:100%;border:0;border-radius:0;background:none;text-align:left;padding:8px 10px}
+table.fix thead button{white-space:normal}
+thead button{font-weight:700;font-size:13px;color:var(--muted);background:var(--soft);white-space:nowrap}
+.big{min-width:900px}
+.big th:first-child{position:sticky;left:0;z-index:2;background:var(--card);width:118px;min-width:118px}
+thead th,.big thead th:first-child{background:var(--soft)}
+.big tbody th button{font-weight:700}
+.big tr.first>*{border-top:2px solid var(--accent)}
+.g{display:block;font-size:12px;font-weight:700;color:var(--accent)}
+.none{color:var(--muted)}
+.cv.hid{background:var(--hid)}
+.cv.hid button>*{visibility:hidden}
+.ref{font-size:12px;color:var(--muted);text-align:left}
+td.refs{padding:4px 6px;width:26%}
+td.refs button{display:inline-block;width:auto;height:auto;min-height:32px;padding:2px 5px;font-size:12px;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.memo{border-left:4px solid var(--accent);background:var(--soft);border-radius:8px;padding:8px 12px;font-size:14px;margin:8px 0}
+.mems{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;margin-top:10px}
+.mems section{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.mems h3{margin:0;padding:10px 12px 8px;font-size:15px;color:var(--ink)}
+.mems table{border-top:1px solid var(--line)}
+.mems td:first-child{padding:9px 12px}
+.mems td:last-child{width:42%}
+.tip button{width:100%;border:0;border-radius:0;background:none;text-align:left;cursor:default;padding:8px 12px}
+.mems .tip{margin-top:auto;font-size:13px;color:var(--muted);background:var(--soft)}
+.tip.memo{padding:0}
+.mems .tip.hid,.tip.memo.hid{background:var(--hid)}
+.fix{table-layout:fixed}
+.fix td:first-child:not(.cv){padding:9px 10px;font-weight:600}
+
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);max-width:640px;width:calc(100% - 28px);max-height:80vh;padding:0}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlg{padding:16px 18px}
+.dlg h4{margin:0 0 8px;font-size:16px;color:var(--accent)}
+.dlg p{margin:6px 0;font-size:15px}
+mark{background:light-dark(#fff1c2,#4a3b0a);color:inherit;border-radius:3px;padding:0 2px}
+.dlg .pri{width:100%;margin-top:10px}
+
+.bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;background:var(--accent);width:0}
+.meta{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:6px;border:1px solid currentColor;color:var(--accent);margin-right:6px}
+.q{font-weight:600;margin:8px 0 12px;font-size:17px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;padding:10px 14px}
+.opt:disabled{opacity:.6}
+.opt.ok,.opt.bad{opacity:1}
+.opt.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok);font-weight:600}
+.opt.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.ox{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ox .opt{text-align:center;font-size:22px;font-weight:700}
+.cloze{line-height:2.3}
+.cloze input{font:inherit;width:var(--w,6em);max-width:100%;padding:2px 8px;border:0;border-bottom:2px solid var(--accent);background:var(--soft);color:var(--ink);border-radius:6px 6px 0 0;text-align:center}
+.cloze input.ok{border-color:var(--ok);background:var(--ok-bg);color:var(--ok);font-weight:700}
+.cloze input.bad{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.ans{font-size:13px;color:var(--ok);font-weight:700;margin-left:2px}
+.exp{margin-top:12px;padding:10px 12px;border-left:4px solid var(--accent);background:var(--soft);border-radius:8px;font-size:14px}
+.exp p{margin:4px 0}
+.score{font:700 36px "Noto Serif KR",serif;color:var(--accent)}
+.wl{margin:10px 0 0;padding-left:22px;font-size:14px}
+.wl li{margin:6px 0}
+.hint{font-size:12px;color:var(--muted);margin-top:8px}
+@media print{.tabs,.tools,dialog{display:none!important}.scroll{overflow:visible}.big{min-width:0;font-size:11px}body{background:#fff}}
+</style>
+</head>
+<body>
+<main>
+  <h1>위원회 비교표와 퀴즈</h1>
+  <div class="sub">국민건강보험법 · 시행령 · 시행규칙 · 2027. 1. 1. 시행 기준</div>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="table">비교표</button><button role="tab" data-tab="group">묶음</button><button role="tab" data-tab="pair">짝 비교</button><button role="tab" data-tab="quiz">퀴즈</button>
+  </div>
+
+  <section id="table" role="tabpanel"></section>
+  <section id="group" role="tabpanel" hidden></section>
+  <section id="pair" role="tabpanel" hidden></section>
+  <section id="quiz" role="tabpanel" hidden>
+    <div class="quizw">
+      <div class="card" id="start">
+        <h3>위원회 선택</h3>
+        <div class="row" style="margin-bottom:8px"><button class="chip" id="allC">전체 선택</button><button class="chip" id="noC">선택 해제</button></div>
+        <div class="row" id="coms"></div>
+        <h3>문제 유형</h3>
+        <div class="row" id="types"><button class="chip" data-t="all">섞어서</button><button class="chip" data-t="mc">객관식</button><button class="chip" data-t="ox">OX</button><button class="chip" data-t="cz">빈칸 채우기</button></div>
+        <h3>문항 수</h3>
+        <div class="row" id="ns"><button class="chip" data-n="10">10</button><button class="chip" data-n="20">20</button><button class="chip" data-n="30">30</button><button class="chip" data-n="50">50</button></div>
+        <div class="hint" id="avail"></div>
+        <div class="row" style="margin-top:14px"><button id="wrongBtn"></button><button class="pri" id="go" style="margin-left:auto">시작</button></div>
+      </div>
+      <div id="play" hidden>
+        <div class="bar"><i id="pb"></i></div>
+        <div class="meta"><span id="pos"></span><span id="sc"></span></div>
+        <div class="card" id="qc"></div>
+        <div class="row"><button id="quit">처음으로</button><button id="prev" style="margin-left:auto">이전 문제</button><button class="pri" id="next">다음</button></div>
+        <div class="hint">빈칸은 띄어쓰기를 무시하고 채점합니다. 키보드: Enter 채점·다음, ← 이전 문제, 1~4 보기 선택, O·X</div>
+      </div>
+      <div class="card" id="done" hidden></div>
+    </div>
+  </section>
+</main>
+<dialog id="dlg"><div class="dlg" id="dlgc"></div></dialog>
+
+<script>
+/*__DATA__*/
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('nhis-comm:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+             set(k,v){try{localStorage.setItem('nhis-comm:'+k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+const plain=c=>c.nm.replace(/\|/g,'');
+const nameH=c=>c.nm.split('|').map(esc).join('<wbr>');
+const full=r=>r.replace(/^(법|영|규칙)(\d+)(의\d+)?/,(_,p,n,b)=>p+' 제'+n+'조'+(b||''));   // 영26의4① -> 영 제26조의4①
+const byK=Object.fromEntries(DB.com.map(c=>[c.k,c]));
+
+/* ---------- 비교표 ---------- */
+const tools='<div class="row tools" style="margin-top:4px"><button class="chip" data-hide="1">가리고 외우기</button><button class="chip" data-hide="0">모두 보기</button></div>';
+const cell=(html,attr='',cls='')=>'<td class="cv '+cls+'"><button '+attr+'>'+html+'</button></td>';
+const head=names=>'<thead><tr>'+names.map((n,i)=>'<th scope="col"><button data-colh="'+i+'">'+esc(n)+'</button></th>').join('')+'</tr></thead>';
+function refBtns(s){return s?s.split(/,\s*/).map(r=>'<button data-ref="'+esc(r)+'">'+esc(r)+'</button>').join(' '):''}
+
+function drawTable(){
+  let prev='';
+  const rows=DB.com.map(c=>{
+    const first=c.g!==prev&&prev?' class="first"':'';prev=c.g;
+    return '<tr'+first+'><th scope="row" class="cv"><button data-cell="'+c.k+'.bl"><span class="g">'+esc(c.g)+'</span><span>'+nameH(c)+'</span></button></th>'+
+      DB.cols.map(([f])=>cell('<span>'+esc(c[f][0])+'</span>',c[f][1]?'data-cell="'+c.k+'.'+f+'"':'data-none',c[f][1]?'':'none')).join('')+'</tr>';
+  }).join('');
+  const mem=DB.com.map(c=>'<section><h3>'+nameH(c)+'</h3><table><tbody>'+
+    c.mem.map(m=>'<tr><td>'+esc(m[0])+'</td>'+cell('<span>'+esc(m[1])+'</span>','data-refs="'+esc(c.memref)+'"')+'</tr>').join('')+
+    '</tbody></table><div class="cv tip"><button data-none><span>'+esc(c.tip)+'</span></button></div></section>').join('');
+  $('#table').innerHTML=tools+
+    '<div class="hint">칸을 누르면 근거 조문이 나옵니다. 열 제목을 누르면 그 열만 가려지고, 가린 칸을 누르면 답이 보입니다.</div>'+
+    '<div class="scroll"><table class="big">'+head(['위원회'].concat(DB.cols.map(c=>c[1])))+'<tbody>'+rows+'</tbody></table></div>'+
+    '<div class="memo"><b>'+esc(DB.exec.nm)+'</b> <button class="chip" data-ref="'+DB.exec.ref+'" style="min-height:32px">'+full(DB.exec.ref)+'</button><br>'+esc(DB.exec.t)+'</div>'+
+    '<h2>위원 구성</h2><div class="sub">위원장을 뺀 인원입니다(진료심사평가의 상근 90명은 위원장 포함). 재정운영과 공표심의는 위원 중에서 위원장을 뽑으므로 합계가 곧 정원입니다.</div><div class="mems">'+mem+'</div>';
+}
+function drawGroups(){
+  $('#group').innerHTML=tools+DB.groups.map(([t,h,rows,tip])=>'<h2>'+esc(t)+'</h2><div class="cv tip memo"><button data-none><span>'+esc(tip)+'</span></button></div><div class="scroll"><table class="fix">'+head([h,'위원회','근거'])+'<tbody>'+
+    rows.map(r=>'<tr>'+cell('<b>'+esc(r[0])+'</b>','data-none')+cell('<span>'+esc(r[1])+'</span>','data-none')+'<td class="refs">'+(refBtns(r[2])||'<span class="ref">없음</span>')+'</td></tr>').join('')+'</tbody></table></div>').join('');
+}
+function drawPairs(){
+  $('#pair').innerHTML=tools+DB.pairs.map(([t,a,b,rows])=>'<h2>'+esc(t)+'</h2><div class="scroll"><table class="fix">'+head(['항목',a,b,'근거'])+'<tbody>'+
+    rows.map(r=>'<tr><td>'+esc(r[0])+'</td>'+[r[1],r[2]].map(v=>cell(r[1]!==r[2]?'<b>'+esc(v)+'</b>':'<span>'+esc(v)+'</span>','data-none')).join('')+'<td class="refs">'+refBtns(r[3])+'</td></tr>').join('')+'</tbody></table></div>').join('')+
+    '<div class="hint">굵은 글씨는 서로 다른 항목입니다.</div>';
+}
+function setHid(td,on){
+  td.classList.toggle('hid',on);
+  const b=td.querySelector('button');if(on) b.setAttribute('aria-label','가린 칸, 눌러서 보기');else b.removeAttribute('aria-label');
+}
+/* 조문 창: 인용한 부분을 표시 */
+function openArt(refs,quote){
+  $('#dlgc').innerHTML=refs.map(r=>{
+    const m=r.match(/^(.*?)([①-⑩]*)$/),a=DB.art[m[1]],sq=quote?quote.replace(/\s/g,''):'';
+    let on='';
+    return '<h4>'+esc(a.t)+'</h4>'+a.p.map(p=>{
+      if(/^[①-⑩]/.test(p)) on=p[0];
+      const at=quote?p.indexOf(quote):-1;
+      if(at>=0) return '<p>'+esc(p.slice(0,at))+'<mark>'+esc(quote)+'</mark>'+esc(p.slice(at+quote.length))+'</p>';
+      const hit=quote?sq.includes(p.replace(/\s/g,'')):m[2]&&m[2].includes(on);
+      return '<p>'+(hit?'<mark>'+esc(p)+'</mark>':esc(p))+'</p>';
+    }).join('');
+  }).join('')+'<button class="pri" id="dlgx">닫기</button>';
+  $('#dlg').showModal();$('#dlg').scrollTop=0;
+  const mk=$('#dlgc mark');if(mk) mk.scrollIntoView({block:'center'});
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(e.target===$('#dlg')||b&&b.id==='dlgx'){$('#dlg').close();return}
+  if(!b) return;
+  if(b.dataset.hide){b.closest('section').querySelectorAll('.cv').forEach(td=>{setHid(td,b.dataset.hide==='1'&&td.tagName!=='TH')});return}
+  if(b.dataset.colh){
+    const cs=[...b.closest('table').tBodies[0].rows].map(r=>r.cells[+b.dataset.colh]).filter(c=>c.classList.contains('cv'));
+    const on=cs.some(c=>!c.classList.contains('hid'));cs.forEach(c=>setHid(c,on));return;
+  }
+  const td=b.closest('.cv');
+  if(td&&td.classList.contains('hid')){setHid(td,false);return}
+  if(b.dataset.cell){const [k,f]=b.dataset.cell.split('.'),v=byK[k][f];openArt([v[1]],v[2])}
+  if(b.dataset.ref) openArt([b.dataset.ref],b.dataset.quote);
+  if(b.dataset.refs) openArt(b.dataset.refs.split(/,\s*/));
+});
+
+/* ---------- 문제 만들기 ---------- */
+const NONE='규정 없음';
+const LB={bl:'설치 기관',wk:'하는 일',n:'위원 수',ch:'위원장',ap:'위원을 임명·위촉하는 사람',tm:'위원 임기'};
+const HOST={'복지부':'보건복지부','공단':'국민건강보험공단','심평원':'건강보험심사평가원'};
+/* 이름만 봐도 답이 나오거나 답이 둘이 되는 조합은 자동 출제에서 뺀다 */
+const SKIP={bl:['dir','objN','objH'],wk:['dir','levy','unfair','prem','income','objN','objH'],n:['levy'],ch:[],ap:['levy'],tm:[]};
+const NEAR={ch:[['levy','objN'],['objN','income'],['objH','review'],['dir','levy'],['dir','objN'],['unfair','dir'],['prem','dir'],['unfair','objN'],['prem','objN'],['levy','income']]};
+const val=(c,f)=>f==='bl'?HOST[c.g]:f==='tm'?(c.tm[1]?c.tm[0].slice(0,2):NONE):f==='n'?c.n[0].replace(/ \(.*/,''):f==='ap'?({이사장:'공단 이사장',원장:'심평원 원장'}[c.ap[0]]||c.ap[0]):c[f][0];
+const near=(f,a,b)=>(NEAR[f]||[]).some(p=>p.includes(a)&&p.includes(b));
+const EXTRA={tm:['1년'],ap:['대통령'],bl:['국무총리 소속']};
+const src=(c,f)=>({ref:c[f][1]||'',s:c[f][2]||''});
+const noneMsg='건강보험법령에 임기 규정이 없습니다.';
+const uniq=a=>[...new Set(a)];
+
+function autoPool(){
+  const out=[];
+  for(const f of Object.keys(LB)){
+    const cs=DB.com.filter(c=>!SKIP[f].includes(c.k));
+    for(const c of cs){
+      const v=val(c,f),others=cs.filter(x=>val(x,f)!==v&&!near(f,x.k,c.k));
+      const base={c:[c.k],...src(c,f),cell:f+'.'+c.k};
+      const e=c[f][1]?'<b>'+esc(plain(c))+'</b> '+LB[f]+': <b>'+esc(c[f][0])+'</b>':esc(noneMsg);
+      const note=f==='tm'?' (임기가 정해진 위원 기준)':'';
+      const vals=shuffle(uniq(others.map(x=>val(x,f)).concat(EXTRA[f]||[]))).slice(0,3);
+      if(vals.length===3) out.push({...base,id:'f.'+f+'.'+c.k,t:'mc',e,q:plain(c)+'의 '+LB[f]+(/[수기]$/.test(LB[f])?'는?':'은?')+note,o:[v,...vals]});
+      const rv=shuffle(others).slice(0,3).map(plain);
+      if(rv.length===3) out.push({...base,id:'r.'+f+'.'+c.k,t:'mc',e,q:'다음 중 '+LB[f]+(/[수기]$/.test(LB[f])?'가 ':'이 ')+(v===NONE?'법령에 규정되어 있지 않은':'‘'+v+'’인')+' 위원회는?'+(v===NONE?'':note),o:[plain(c),...rv]});
+      const yes=Math.random()<.5||!others.length,w=yes?v:val(shuffle(others)[0],f);
+      out.push({...base,id:'x.'+f+'.'+c.k,t:'ox',e,a:yes,q:plain(c)+'의 '+LB[f]+': '+w+(w===NONE?'':note)});
+    }
+  }
+  return out;
+}
+const hand=()=>DB.q.map(q=>({...q,c:[].concat(q.c),e:q.e||'',s:q.t==='cz'?'':q.s,cell:q.id}));
+
+const COM=DB.com.map(c=>[c.k,plain(c)]).concat([['exec',DB.exec.nm]]);
+let sel=new Set(store.get('sel',COM.map(c=>c[0]))),type=store.get('type','all'),N=store.get('n',20),wrong=store.get('wrong',{});
+let list=[],i=0,score=0,answered=false,missed=[],reviewing=false,seen=[];
+
+const usable=()=>hand().concat(autoPool()).filter(q=>q.c.some(k=>sel.has(k))&&(type==='all'||q.t===type));
+function build(){
+  const pool=shuffle(usable()),used=new Set(),out=[],rest=[];
+  /* 같은 칸을 묻는 문제는 되도록 한 번만 */
+  for(const q of pool){if(used.has(q.cell)) rest.push(q);else{used.add(q.cell);out.push(q)}}
+  if(type==='all'){                      // 객관식 50, OX 25, 빈칸 25
+    const pick=[],left=[],cap={mc:Math.ceil(N*.5),ox:Math.ceil(N*.25),cz:Math.ceil(N*.25)};
+    for(const q of out) (cap[q.t]-->0?pick:left).push(q);
+    return shuffle(pick.concat(left,rest).slice(0,N));
+  }
+  return shuffle(out.concat(rest).slice(0,N));
+}
+function renderStart(){
+  $('#coms').innerHTML=COM.map(([k,n])=>'<button class="chip" data-c="'+k+'" aria-pressed="'+sel.has(k)+'">'+esc(n.replace(/위원회$/,'').replace('위원회(','('))+'</button>').join('');
+  $$('#types .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===type));
+  $$('#ns .chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===N));
+  const a=usable().length,w=Object.keys(wrong).length;
+  $('#avail').textContent=!sel.size?'위원회를 하나 이상 골라 주세요.':a<N?'이 조건으로 낼 수 있는 문제는 '+a+'개입니다.':'낼 수 있는 문제 '+a+'개 중에서 섞어 냅니다.';
+  $('#wrongBtn').textContent='오답 노트'+(w?' ('+w+')':'');$('#wrongBtn').disabled=!w;$('#go').disabled=!a;
+  store.set('sel',[...sel]);store.set('type',type);store.set('n',N);
+}
+function startWith(qs,rev){
+  if(!qs.length) return;
+  list=qs;reviewing=rev;i=0;score=0;missed=[];seen=[];$('#qc').innerHTML='';
+  $('#start').hidden=true;$('#done').hidden=true;$('#play').hidden=false;show();
+}
+function goTo(k){seen[i]={nodes:[...$('#qc').childNodes],answered};i=k;show()}
+function setNext(){
+  const cz=list[i].t==='cz';
+  $('#next').disabled=!answered&&!cz;
+  $('#next').textContent=!answered&&cz?'채점':answered&&i===list.length-1?'결과 보기':'다음';
+}
+const parts=q=>q.q.split(/(\[\[.+?\]\])/).filter(Boolean).map(s=>s.startsWith('[[')?{a:s.slice(2,-2)}:s);
+function show(){
+  const q=list[i],old=seen[i];answered=!!old&&old.answered;
+  setNext();$('#prev').disabled=i===0;
+  $('#pb').style.width=(i/list.length*100)+'%';
+  $('#pos').textContent=(i+1)+' / '+list.length+(reviewing?' · 오답 노트':'');$('#sc').textContent='맞힘 '+score;
+  if(old){$('#qc').replaceChildren(...old.nodes);return}
+  let h='<span class="tag">'+{mc:'객관식',ox:'OX',cz:'빈칸'}[q.t]+'</span>';
+  if(q.t==='mc') h+='<div class="q">'+esc(q.q)+'</div><div class="opts">'+shuffle(q.o.map((_,k)=>k)).map((k,n)=>'<button class="opt" data-k="'+k+'">'+(n+1)+'. '+esc(q.o[k])+'</button>').join('')+'</div>';
+  else if(q.t==='ox') h+='<div class="q">'+esc(q.q)+'</div><div class="ox"><button class="opt" data-k="1">O</button><button class="opt" data-k="0">X</button></div>';
+  else h+='<div class="q">빈칸을 채우세요 <span class="sub">'+esc(full(q.ref))+'</span></div><div class="cloze">'+parts(q).map(p=>typeof p==='string'?esc(p):'<input data-a="'+esc(p.a)+'" style="--w:'+Math.max(4,p.a.length*1.1+1.5)+'em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">').join('')+'</div>';
+  $('#qc').innerHTML=h;
+  const f=$('#qc input');if(f) f.focus();
+}
+function finishQ(ok){
+  const q=list[i];answered=true;
+  let h='<div class="exp"><p>'+(ok?'⭕ 정답입니다.':'❌ 오답입니다.')+(q.e?' '+q.e:'')+'</p>';
+  if(q.ref) h+=(q.s?'<p>“'+esc(q.s)+'”</p>':'')+'<button class="chip" data-ref="'+esc(q.ref)+'" data-quote="'+esc(q.s||q.q.replace(/\[\[|\]\]/g,''))+'">'+esc(full(q.ref))+' 보기</button>';
+  $('#qc').insertAdjacentHTML('beforeend',h+'</div>');
+  if(ok){score++;delete wrong[q.id]}else{missed.push(q);wrong[q.id]=q}
+  store.set('wrong',wrong);$('#sc').textContent='맞힘 '+score;setNext();
+}
+function pick(b){
+  const q=list[i];if(answered||!b) return;
+  const k=+b.dataset.k,right=q.t==='ox'?+q.a:0;
+  $$('#qc .opt').forEach(x=>{x.disabled=true;if(+x.dataset.k===right) x.classList.add('ok')});
+  if(k!==right) b.classList.add('bad');
+  finishQ(k===right);
+}
+const norm=s=>s.replace(/[\s·ㆍ.,]/g,'').toLowerCase();
+/* '25명' 대신 '25', '한 차례' 대신 '1회'처럼 써도 맞게 */
+function same(a,v){
+  const x=norm(a),y=norm(v);if(!y) return false;
+  if(x===y||/^\d/.test(x)&&x.replace(/[명년회]$/,'')===y) return true;
+  const alt={'3분의1':['1/3'],'1천명':['1000명','1000','천명'],'한차례':['1차례','1회','한번','1번'],'보건복지부차관':['복지부차관'],'보건복지부장관':['복지부장관','장관'],'공단':['국민건강보험공단'],'당연직위원':['당연직']}[x];
+  return !!alt&&alt.includes(y);
+}
+function grade(){
+  let all=true;
+  $$('#qc input').forEach(n=>{const ok=same(n.dataset.a,n.value);n.readOnly=true;n.classList.add(ok?'ok':'bad');
+    if(!ok){all=false;n.insertAdjacentHTML('afterend','<span class="ans">→ '+esc(n.dataset.a)+'</span>')}});
+  finishQ(all);
+}
+function next(){
+  if(!answered){if(list[i].t==='cz') grade();return}
+  if(i<list.length-1) goTo(i+1);else finish();
+}
+const label=q=>q.t==='cz'?q.q.replace(/\[\[/g,'[').replace(/\]\]/g,']'):q.t==='ox'?q.q+' → '+(q.a?'O':'X'):q.q+' → '+q.o[0];
+function finish(){
+  $('#play').hidden=true;
+  $('#done').innerHTML='<div class="score">'+score+' / '+list.length+'</div><div>정답률 '+Math.round(score/list.length*100)+'%</div>'+
+    (missed.length?'<h3>틀린 문제</h3><ol class="wl">'+missed.map(q=>'<li>'+esc(label(q))+(q.ref?' <span class="sub">'+esc(full(q.ref))+'</span>':'')+'</li>').join('')+'</ol>':'')+
+    '<div class="row" style="margin-top:14px"><button id="home">처음으로</button><button id="back">문제 다시 보기</button>'+(missed.length?'<button id="retry">틀린 문제 다시</button>':'')+'<button class="pri" id="again" style="margin-left:auto">한 번 더</button></div>';
+  $('#done').hidden=false;
+}
+function home(){$('#play').hidden=true;$('#done').hidden=true;$('#start').hidden=false;renderStart()}
+const wrongs=()=>shuffle(Object.values(wrong)).slice(0,N);
+
+$('#coms').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b) return;const k=b.dataset.c;sel.has(k)?sel.delete(k):sel.add(k);renderStart()});
+$('#allC').addEventListener('click',()=>{sel=new Set(COM.map(c=>c[0]));renderStart()});
+$('#noC').addEventListener('click',()=>{sel.clear();renderStart()});
+$('#types').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){type=b.dataset.t;renderStart()}});
+$('#ns').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b){N=+b.dataset.n;renderStart()}});
+$('#go').addEventListener('click',()=>startWith(build(),false));
+$('#wrongBtn').addEventListener('click',()=>startWith(wrongs(),true));
+$('#qc').addEventListener('click',e=>pick(e.target.closest('.opt')));
+$('#next').addEventListener('click',next);
+$('#prev').addEventListener('click',()=>{if(i>0) goTo(i-1)});
+$('#quit').addEventListener('click',home);
+$('#done').addEventListener('click',e=>{
+  const id=e.target.id;
+  if(id==='home') home();
+  if(id==='back'){$('#done').hidden=true;$('#play').hidden=false}
+  if(id==='retry') startWith(shuffle(missed),true);
+  if(id==='again'){const w=reviewing?wrongs():build();w.length?startWith(w,reviewing):home()}
+});
+document.addEventListener('keydown',e=>{
+  if($('#quiz').hidden||$('#play').hidden||$('#dlg').open||e.isComposing||e.altKey||e.ctrlKey||e.metaKey) return;
+  const typing=e.target.tagName==='INPUT'&&!e.target.readOnly;
+  if(e.key==='Enter'){if(e.target.closest&&e.target.closest('button')&&e.target.id!=='next') return;e.preventDefault();next();return}
+  if(typing) return;
+  if(e.key==='ArrowLeft'){e.preventDefault();if(i>0) goTo(i-1);return}
+  if(answered||list[i].t==='cz') return;
+  const n=/^[oO]$/.test(e.key)?1:/^[xX]$/.test(e.key)?2:+e.key,o=$$('#qc .opt');
+  if(n>=1&&n<=o.length) pick(o[n-1]);
+});
+
+/* ---------- 탭 (주소 끝 #quiz 등으로 바로 열기) ---------- */
+function tab(){
+  const id=['table','group','pair','quiz'].includes(location.hash.slice(1))?location.hash.slice(1):'table';
+  $$('.tabs button').forEach(b=>{b.setAttribute('aria-selected',b.dataset.tab===id);$('#'+b.dataset.tab).hidden=b.dataset.tab!==id});
+}
+$('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){history.replaceState(null,'','#'+b.dataset.tab);tab();scrollTo(0,0)}});
+addEventListener('hashchange',tab);
+drawTable();drawGroups();drawPairs();renderStart();tab();
+})();
+</script>
+</body>
+</html>
