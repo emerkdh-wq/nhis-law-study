@@ -120,6 +120,13 @@ body.edit .bl.cu{outline:2px dashed var(--accent)}
 .qz-quote{background:color-mix(in srgb,var(--accent) 6%,transparent);border-left:3px solid var(--accent);border-radius:6px;padding:10px 12px;line-height:1.9;margin-bottom:12px;word-break:keep-all}
 .qz-quote u{text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:4px;font-weight:700}
 .qz-blank{display:inline-block;min-width:3em;border-bottom:2px solid var(--accent);text-align:center;color:var(--accent);font-weight:700}
+.qz-bk{font:inherit;font-weight:700;border:0;border-bottom:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--card));color:inherit;padding:0 6px;margin:0 2px;border-radius:5px 5px 0 0;cursor:pointer;min-height:1.6em;line-height:1.6}
+.qz-bk span{visibility:hidden}
+.qz-bk.on span{visibility:visible}
+.qz-bk.on{background:color-mix(in srgb,#facc15 40%,var(--card));cursor:default}
+.qz-bk.ok{background:color-mix(in srgb,var(--dec) 18%,var(--card));border-color:var(--dec)}
+.qz-bk.ng{background:var(--bad-bg);border-color:var(--bad)}
+.qz-ask{align-self:center;font-weight:700;margin-right:4px}
 .qz-in{font:inherit;font-weight:700;border:0;border-bottom:2px solid var(--accent);background:var(--card);color:inherit;padding:0 4px;margin:0 2px;border-radius:4px 4px 0 0;max-width:100%}
 .qz-in:focus{outline:2px solid color-mix(in srgb,var(--accent) 40%,transparent)}
 .qz-in.ok,.qz-o.ok{border-color:var(--dec);background:color-mix(in srgb,var(--dec) 15%,var(--card))}
@@ -665,7 +672,7 @@ function mkCloze(a,ps){
   const [x,y]=clip(p,s0,e0,260),parts=[];let last=x;
   for(const t of ch){parts.push(p.slice(last,t.s));parts.push({a:t.w.replace(/\s+/g,' ')});last=t.s+t.w.length}
   parts.push(p.slice(last,y));if(x)parts[0]='… '+parts[0];if(y<p.length)parts[parts.length-1]+=' …';
-  return {k:'cz',tag:'빈칸 쓰기',id:'c'+pi+'.'+ch.map(t=>t.s).join('-'),q:'빈칸을 직접 채우세요',parts,src:p,hl:ch.map(t=>t.w)};
+  return {k:'cz',tag:'빈칸 확인',id:'c'+pi+'.'+ch.map(t=>t.s).join('-'),q:'빈칸을 떠올린 뒤 눌러서 확인하세요',parts,src:p,hl:ch.map(t=>t.w)};
 }
 // 각 호 예제 맞히기: 이 조의 호 목록에 있는 것 / 없는 것
 let ITEMS=null;
@@ -755,8 +762,8 @@ function draw(){
   const q=S.qs[S.i];
   let h='<div class="qz-top"><span class="qz-tag">'+esc(q.tag)+'</span><span class="qz-n">'+(S.i+1)+' / '+S.qs.length+'</span></div><div class="qz-q">'+esc(q.q)+'</div>';
   if(q.k==='cz'){
-    let bi=0;h+='<div class="qz-quote">'+q.parts.map(x=>typeof x==='string'?esc(x):'<input class="qz-in" data-i="'+(bi++)+'" autocomplete="off" autocapitalize="off" spellcheck="false" size="'+Math.max(3,Math.min(14,x.a.length+1))+'" aria-label="빈칸 '+bi+'">').join('')+'</div>';
-    h+='<div class="qz-nav"><button class="chip act" data-qz="check">확인</button><button class="chip" data-qz="giveup">모르겠어요</button></div>';
+    let bi=0;h+='<div class="qz-quote">'+q.parts.map(x=>typeof x==='string'?esc(x):'<button class="qz-bk" data-i="'+(bi++)+'" aria-label="빈칸 '+bi+' 정답 보기"><span>'+esc(x.a)+'</span></button>').join('')+'</div>';
+    h+='<div class="qz-nav" id="qzCz"><button class="chip act" data-qz="reveal">정답 모두 보기</button></div>';
   }else{
     if(q.quote){
       if(q.quote.pre!=null) h+='<div class="qz-quote">'+esc(q.quote.pre)+'<span class="qz-blank">　?　</span>'+esc(q.quote.post)+'</div>';
@@ -767,7 +774,6 @@ function draw(){
   }
   h+='<div class="qz-fb" id="qzFb"></div>';
   b.innerHTML=h;b.scrollTop=0;
-  const inp=b.querySelector('.qz-in');if(inp&&matchMedia('(pointer:fine)').matches) inp.focus();
 }
 function feedback(ok,extra){
   const q=S.qs[S.i];if(ok)S.ok++;S.done=true;
@@ -783,27 +789,26 @@ function answerMC(i){
   document.querySelectorAll('#qzBody .qz-o').forEach((el,j)=>{el.disabled=true;if(j===right)el.classList.add('ok');else if(j===i)el.classList.add('ng')});
   feedback(i===right,i===right?'':' · 답: '+(q.k==='ox'?(q.a?'O':'X'):(right+1)+'번'));
 }
-function checkCZ(give){
-  if(S.done) return;const q=S.qs[S.i],ans=q.parts.filter(x=>typeof x!=='string').map(x=>x.a);let all=true;
-  document.querySelectorAll('#qzBody .qz-in').forEach((el,j)=>{
-    const ok=!give&&norm(el.value)===norm(ans[j]);all=all&&ok;el.readOnly=true;
-    el.classList.add(ok?'ok':'ng');if(!ok){el.value=ans[j];el.size=Math.max(el.size,ans[j].length+1)}
-  });
-  document.querySelectorAll('#qzBody [data-qz=check],#qzBody [data-qz=giveup]').forEach(el=>el.remove());
-  feedback(all);
+// 빈칸 확인: 눌러서 정답을 보고, 다 열면 스스로 알았는지 고른다
+function reveal(el){
+  if(S.done||!el||el.classList.contains('on')) return;el.classList.add('on');
+  if(document.querySelector('#qzBody .qz-bk:not(.on)')) return;
+  $('#qzCz').innerHTML='<span class="qz-ask">떠올렸나요?</span><button class="chip qz-y" data-qz="knew">알았어요 (O)</button><button class="chip qz-n2" data-qz="didnt">몰랐어요 (X)</button>';
+}
+function selfGrade(ok){
+  if(S.done) return;
+  document.querySelectorAll('#qzBody .qz-bk').forEach(el=>{el.disabled=true;el.classList.add(ok?'ok':'ng')});
+  $('#qzCz').remove();feedback(ok);
 }
 $('#qzBody').addEventListener('click',e=>{
   const o=e.target.closest('.qz-o');if(o){answerMC(+o.dataset.o);return}
+  const bk=e.target.closest('.qz-bk');if(bk){reveal(bk);return}
   const c=e.target.closest('[data-qz]');if(!c) return;
   const v=c.dataset.qz;
-  if(v==='check')checkCZ(false);else if(v==='giveup')checkCZ(true);
+  if(v==='reveal')document.querySelectorAll('#qzBody .qz-bk:not(.on)').forEach(reveal);
+  else if(v==='knew')selfGrade(true);else if(v==='didnt')selfGrade(false);
   else if(v==='next'){S.i++;S.done=false;draw()}
   else if(v==='again')open(S.a.id);else if(v==='close')close();
-});
-$('#qzBody').addEventListener('keydown',e=>{
-  if(e.key==='Enter'&&e.target.classList.contains('qz-in')){e.preventDefault();
-    const ins=[...document.querySelectorAll('#qzBody .qz-in')],j=ins.indexOf(e.target);
-    if(j<ins.length-1&&!ins[j+1].value)ins[j+1].focus();else checkCZ(false)}
 });
 document.addEventListener('keydown',e=>{
   if(!$('#qzWrap').classList.contains('open')) return;
@@ -812,6 +817,11 @@ document.addEventListener('keydown',e=>{
   const q=S.qs[S.i];if(!q||S.done) return;
   if(/^[1-4]$/.test(e.key)&&q.k==='mc'&&+e.key<=q.o.length) answerMC(+e.key-1);
   if(q.k==='ox'&&/^[oOxX]$/.test(e.key)) answerMC(/[oO]/.test(e.key)?0:1);
+  if(q.k==='cz'){
+    const left=document.querySelector('#qzBody .qz-bk:not(.on)');
+    if(left&&(e.key===' '||e.key==='Enter')){e.preventDefault();reveal(left)}
+    else if(!left&&/^[oOxX]$/.test(e.key)) selfGrade(/[oO]/.test(e.key));
+  }
 });
 $('#qzClose').onclick=close;$('#qzBg').onclick=close;
 $('#qzNew').onclick=()=>{if(S.a)open(S.a.id)};
