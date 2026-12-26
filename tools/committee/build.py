@@ -67,7 +67,11 @@ fields = ['bl'] + [c[0] for c in C.COLS]
 for c in C.COMMITTEES:
     for f in fields:
         if c[f][1]:
-            check(c[f][1], c[f][2])
+            refs = re.split(r',\s*', c[f][1])
+            quotes = c[f][2] if isinstance(c[f][2], list) else [c[f][2]]
+            assert len(refs) == len(quotes), c['k'] + '.' + f + ': 조항과 원문의 개수가 다름'
+            for ref, quote in zip(refs, quotes):
+                check(ref, quote)
             check_refs(c[f][1])
     check_refs(c['memref'])
 check(C.EXEC['ref'], C.EXEC['q'])
@@ -77,8 +81,12 @@ for g in C.GROUPS:
 for p in C.PAIRS:
     for row in p[3]:
         check_refs(row[3])
+seen = set()
 for q in C.Q:
     q['id'] = 'h.' + q['ref'] + '.' + q['t'] + '.' + q['q'][:14]
+    if q['id'] in seen:  # 앞 14자가 같은 문제는 전체 문장으로 구분
+        q['id'] += q['q'][14:]
+    seen.add(q['id'])
     check(q['ref'], re.sub(r'\[\[|\]\]', '', q['q']) if q['t'] == 'cz' else q['s'])
     check_refs(q['ref'])
 assert len({q['id'] for q in C.Q}) == len(C.Q), '문제 id가 겹침'

@@ -13,7 +13,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
-main{max-width:1080px;margin:0 auto;padding:16px 14px 80px}
+main{max-width:1240px;margin:0 auto;padding:16px 14px 80px}
 h1{font:700 20px "Noto Serif KR","AppleMyungjo",serif;color:var(--accent);margin:4px 0 2px}
 h2{font-size:17px;margin:26px 0 4px}
 h3{font-size:13px;color:var(--muted);margin:16px 0 6px}
@@ -40,12 +40,15 @@ tbody:last-child tr:last-child>*{border-bottom:0}
 table button{display:block;width:100%;min-height:44px;height:100%;border:0;border-radius:0;background:none;text-align:left;padding:8px 10px}
 table.fix thead button{white-space:normal}
 thead button{font-weight:700;font-size:13px;color:var(--muted);background:var(--soft);white-space:nowrap}
-.big{min-width:900px}
+.big{min-width:1130px}
 .big th:first-child{position:sticky;left:0;z-index:2;background:var(--card);width:118px;min-width:118px}
 thead th,.big thead th:first-child{background:var(--soft)}
 .big tbody th button{font-weight:700}
 .big tr.first>*{border-top:2px solid var(--accent)}
 .g{display:block;font-size:12px;font-weight:700;color:var(--accent)}
+.ln>span{display:block}
+.ln>span+span{margin-top:3px}
+.big :is(th,td):nth-child(6){min-width:236px}
 .jo{display:block;font-size:12px;font-weight:400;color:var(--accent);margin-top:2px}
 .none{color:var(--muted)}
 .cv.hid{background:var(--hid)}
@@ -151,6 +154,7 @@ const shuffle=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(M
 const plain=c=>c.nm.replace(/\|/g,'');
 const nameH=c=>c.nm.split('|').map(esc).join('<wbr>');
 const full=r=>r.replace(/^(법|영|규칙)(\d+)(의\d+)?/,(_,p,n,b)=>p+' 제'+n+'조'+(b||''));   // 영26의4① -> 영 제26조의4①
+const fulls=s=>s.split(/,\s*/).map(full).join(', ');
 const byK=Object.fromEntries(DB.com.map(c=>[c.k,c]));
 
 /* ---------- 비교표 ---------- */
@@ -164,9 +168,9 @@ function drawTable(){
   const rows=DB.com.map(c=>{
     const first=c.g!==prev&&prev?' class="first"':'';prev=c.g;
     return '<tr'+first+'><th scope="row" class="cv"><button data-cell="'+c.k+'.bl"><span class="g">'+esc(c.g)+'</span><span>'+nameH(c)+'</span><span class="jo">'+esc(c.ref)+'</span></button></th>'+
-      DB.cols.map(([f])=>cell('<span>'+esc(c[f][0])+'</span>'+(c[f][1]?'<span class="jo">'+esc(full(c[f][1]))+'</span>':''),c[f][1]?'data-cell="'+c.k+'.'+f+'"':'data-none',c[f][1]?'':'none')).join('')+'</tr>';
+      DB.cols.map(([f])=>cell('<span class="ln">'+c[f][0].split('\n').map(x=>'<span'+(/^추천 (없음|규정)/.test(x)?' class="none"':'')+'>'+esc(x)+'</span>').join('')+'</span>'+(c[f][1]?'<span class="jo">'+esc(fulls(c[f][1]))+'</span>':''),c[f][1]?'data-cell="'+c.k+'.'+f+'"':'data-none',c[f][1]?'':'none')).join('')+'</tr>';
   }).join('');
-  const mem=DB.com.map(c=>'<section><h3>'+nameH(c)+' <span class="jo">'+esc(c.memref.split(/,\s*/).map(full).join(', '))+'</span></h3><table><tbody>'+
+  const mem=DB.com.map(c=>'<section><h3>'+nameH(c)+' <span class="jo">'+esc(fulls(c.memref))+'</span></h3><table><tbody>'+
     c.mem.map(m=>'<tr><td>'+esc(m[0])+'</td>'+cell('<span>'+esc(m[1])+'</span>','data-refs="'+esc(c.memref)+'"')+'</tr>').join('')+
     '</tbody></table><div class="cv tip"><button data-none><span>'+esc(c.tip)+'</span></button></div></section>').join('');
   $('#table').innerHTML=tools+
@@ -189,9 +193,9 @@ function setHid(td,on){
   const b=td.querySelector('button');if(on) b.setAttribute('aria-label','가린 칸, 눌러서 보기');else b.removeAttribute('aria-label');
 }
 /* 조문 창: 인용한 부분을 표시 */
-function openArt(refs,quote){
-  $('#dlgc').innerHTML=refs.map(r=>{
-    const m=r.match(/^(.*?)([①-⑩]*)$/),a=DB.art[m[1]],sq=quote?quote.replace(/\s/g,''):'';
+function openArt(refs,quotes=[]){
+  $('#dlgc').innerHTML=refs.map((r,n)=>{
+    const quote=quotes[n],m=r.match(/^(.*?)([①-⑩]*)$/),a=DB.art[m[1]],sq=quote?quote.replace(/\s/g,''):'';
     let on='';
     return '<h4>'+esc(a.t)+'</h4>'+a.p.map(p=>{
       if(/^[①-⑩]/.test(p)) on=p[0];
@@ -215,8 +219,8 @@ document.addEventListener('click',e=>{
   }
   const td=b.closest('.cv');
   if(td&&td.classList.contains('hid')){setHid(td,false);return}
-  if(b.dataset.cell){const [k,f]=b.dataset.cell.split('.'),v=byK[k][f];openArt([v[1]],v[2])}
-  if(b.dataset.ref) openArt([b.dataset.ref],b.dataset.quote);
+  if(b.dataset.cell){const [k,f]=b.dataset.cell.split('.'),v=byK[k][f];openArt(v[1].split(/,\s*/),[].concat(v[2]))}
+  if(b.dataset.ref) openArt([b.dataset.ref],[b.dataset.quote]);
   if(b.dataset.refs) openArt(b.dataset.refs.split(/,\s*/));
 });
 
