@@ -296,7 +296,7 @@ function para(s,pid,ctx,kind){
     return x.x==='ins'&&st.showChg?'<ins class="in">'+h+'</ins>':h;
   }).join('');
 }
-const KN={L:'',D:'영 ',R:'규칙 ',J:'',I:'',S:''};
+const KN={L:'',D:'영 ',R:'규칙 ',J:'',I:'',S:'',O:''};
 function artHTML(a,ctx){
   const k=a.id[0];
   let h='<div class="art" data-a="'+a.id+'"><div class="ah"><span class="no">'+KN[k]+esc(a.no)+'</span><span>('+esc(a.title)+')</span>'+(CHGID[a.id]?'<button class="v8" data-c="'+a.id+'">v8 수정</button>':'')+'</div>';
@@ -316,6 +316,12 @@ function bxHTML(id){
   return ks.map(k=>{const ms=D.byeol[k]||[];if(!ms.length) return '';
     return '<details class="bxd" data-aid="'+esc(id)+'" data-bk="'+esc(k)+'"'+(st.bxFold===bxFlip.has(id+'|'+k)?' open':'')+'><summary>〈 시행령 별표 '+esc(k)+' 〉 '+esc((D.btitle||{})[k]||'')+' <small>· '+ms.length+'쪽</small></summary><div class="bxi">'+
       ms.map(m=>'<img loading="lazy" src="'+esc(m.src)+'" width="'+m.w+'" height="'+m.h+'" alt="시행령 별표 '+esc(k)+' ('+m.page+'쪽)">').join('')+'</div></details>'}).join('');
+}
+function docBxHTML(doc,id){
+  // 규정 별표(예: 직제규정)를 관련 조문 바로 아래에 붙인다
+  const bs=(doc.bx||{})[id];if(!bs) return '';
+  return bs.map(b=>'<details class="bxd" data-aid="'+esc(id)+'" data-bk="'+esc(doc.key+b.k)+'"'+(st.bxFold===bxFlip.has(id+'|'+doc.key+b.k)?' open':'')+'><summary>〈 '+esc(doc.name)+' 별표 '+esc(b.k)+' 〉 '+esc(b.t)+' <small>· '+b.m.length+'쪽</small></summary><div class="bxi">'+
+    b.m.map(m=>'<img loading="lazy" src="'+esc(m.src)+'" width="'+m.w+'" height="'+m.h+'" alt="'+esc(doc.name)+' 별표 '+esc(b.k)+' ('+m.page+'쪽)">').join('')+'</div></details>').join('');
 }
 function blockText(a){let s=a.no+' '+a.title+' '+a.p.map(p=>txt(p[1])).join(' ');return s}
 function matchQ(arts){
@@ -368,7 +374,7 @@ function renderDoc(main){
     if(chOf[a.id]&&!st.q&&!st.wrongOnly) h+='<h2 class="ch" id="ch-'+a.id+'">'+esc(chOf[a.id])+'</h2>';
     if(!matchQ([a])) continue;
     const ctx={occ:{},hasWrong:false};
-    const b='<section class="blk" id="'+a.id+'">'+artHTML(a,ctx)+jrelHTML(a.id,[],[])+'</section>';
+    const b='<section class="blk" id="'+a.id+'">'+artHTML(a,ctx)+docBxHTML(doc,a.id)+jrelHTML(a.id,[],[])+'</section>';
     if(st.wrongOnly&&!ctx.hasWrong) continue;
     h+=b;n++;
   }
@@ -585,7 +591,7 @@ $('#sClose').onclick=closeSheet;$('#sheetBg').onclick=closeSheet;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 $('#sGo').onclick=()=>{
   const top=stack[stack.length-1];if(!top||top.t!=='a')return;
-  const a=art(top.id);const k=a.id[0];const host=k==='L'||k==='J'?a.id:(k==='D'?D.dpar[a.id]:D.rpar[a.id]);
+  const a=art(top.id);const k=a.id[0];const host=k==='L'||DOC[k]?a.id:(k==='D'?D.dpar[a.id]:D.rpar[a.id]);
   closeSheet();
   setTab(DOC[k]?k:'law');
   if(st.q||st.wrongOnly){st.q='';$('#q').value='';st.wrongOnly=false;rerender(false)}
