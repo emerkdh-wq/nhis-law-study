@@ -111,6 +111,34 @@ body.edit .bl.cu{outline:2px dashed var(--accent)}
 .bxd>summary small{color:var(--muted);font-weight:400}
 .bxd .bxi{padding:0 8px 8px}
 .bxd img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:6px;margin-bottom:6px;background:#fff}
+.qzb{font:600 11px "Noto Sans KR";color:var(--accent);background:none;border:1px solid var(--accent);border-radius:5px;padding:2px 7px;cursor:pointer;min-height:22px;margin-left:auto;align-self:center}
+.qzb.done{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.qz-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.qz-tag{font-size:12px;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:2px 9px}
+.qz-n{font-size:13px;color:var(--muted)}
+.qz-q{font-weight:700;margin:4px 0 10px}
+.qz-quote{background:color-mix(in srgb,var(--accent) 6%,transparent);border-left:3px solid var(--accent);border-radius:6px;padding:10px 12px;line-height:1.9;margin-bottom:12px;word-break:keep-all}
+.qz-quote u{text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:4px;font-weight:700}
+.qz-blank{display:inline-block;min-width:3em;border-bottom:2px solid var(--accent);text-align:center;color:var(--accent);font-weight:700}
+.qz-in{font:inherit;font-weight:700;border:0;border-bottom:2px solid var(--accent);background:var(--card);color:inherit;padding:0 4px;margin:0 2px;border-radius:4px 4px 0 0;max-width:100%}
+.qz-in:focus{outline:2px solid color-mix(in srgb,var(--accent) 40%,transparent)}
+.qz-in.ok,.qz-o.ok{border-color:var(--dec);background:color-mix(in srgb,var(--dec) 15%,var(--card))}
+.qz-in.ng,.qz-o.ng{border-color:var(--bad);background:var(--bad-bg)}
+.qz-opts{display:grid;gap:8px}
+.qz-opts.ox{grid-template-columns:1fr 1fr}
+.qz-opts.ox .qz-o{font-size:22px;font-weight:700;text-align:center}
+.qz-o{font:inherit;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit;cursor:pointer;min-height:44px;line-height:1.5}
+.qz-o b{color:var(--accent);margin-right:4px}
+.qz-o:disabled{cursor:default}
+.qz-res{font-weight:700;margin:14px 0 8px}
+.qz-res.ok{color:var(--dec)}.qz-res.ng{color:var(--bad)}
+.qz-src{font-size:.92em;line-height:1.8;border:1px solid var(--line);border-radius:8px;padding:10px 12px;color:var(--muted)}
+.qz-src mark{background:color-mix(in srgb,#facc15 45%,transparent);color:inherit;font-weight:700}
+.qz-src ul{margin:6px 0;padding-left:1.4em;color:inherit}
+.qz-nav{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.qz-end{text-align:center;padding:20px 0}
+.qz-score{font:700 40px "Noto Serif KR",serif;color:var(--accent)}
+.qz-end .qz-nav{justify-content:center}
 .warn{font-size:13px;color:var(--bad);background:var(--bad-bg);border-radius:8px;padding:8px 10px;margin-bottom:10px}
 .set{display:grid;gap:14px}
 .set label{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px}
@@ -192,6 +220,17 @@ body.tts .ah{cursor:pointer}
       <button class="ib" id="sClose" aria-label="닫기">✕</button>
     </div>
     <div class="sb" id="sBody"></div>
+  </div>
+</div>
+<div id="qzWrap">
+  <div class="sheet-bg" id="qzBg"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="qzTitle">
+    <div class="sh">
+      <div class="tt" id="qzTitle"></div>
+      <button class="ib" id="qzNew">새 문제</button>
+      <button class="ib" id="qzClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="sb" id="qzBody"></div>
   </div>
 </div>
 <div class="player" id="player" hidden>
@@ -297,9 +336,16 @@ function para(s,pid,ctx,kind){
   }).join('');
 }
 const KN={L:'',D:'영 ',R:'규칙 ',J:'',I:'',S:'',O:''};
+function qzBtn(a){
+  if(!a.p.length) return '';
+  const r=QZR[a.id];
+  return '<button class="qzb'+(r?' done':'')+'" data-qa="'+a.id+'" title="이 조문으로 퀴즈 풀기">퀴즈'+(r?' '+r.ok+'/'+r.n:'')+'</button>';
+}
+let QZR={};try{QZR=JSON.parse(localStorage.getItem('hilaw:qz'))||{}}catch(e){}
+document.addEventListener('click',e=>{const b=e.target.closest('.qzb');if(!b)return;e.preventDefault();e.stopPropagation();QZ.open(b.dataset.qa)},true);
 function artHTML(a,ctx){
   const k=a.id[0];
-  let h='<div class="art" data-a="'+a.id+'"><div class="ah"><span class="no">'+KN[k]+esc(a.no)+'</span><span>('+esc(a.title)+')</span>'+(CHGID[a.id]?'<button class="v8" data-c="'+a.id+'">v8 수정</button>':'')+'</div>';
+  let h='<div class="art" data-a="'+a.id+'"><div class="ah"><span class="no">'+KN[k]+esc(a.no)+'</span><span>('+esc(a.title)+')</span>'+(CHGID[a.id]?'<button class="v8" data-c="'+a.id+'">v8 수정</button>':'')+qzBtn(a)+'</div>';
   let i=0;
   a.p.forEach(pp=>{
     if(pp[2]==='gone'){ if(st.showChg) h+='<div class="p gone" data-l="'+pp[0]+'"><del class="dl">'+esc(txt(pp[1]))+'</del></div>'; return; }
@@ -516,6 +562,261 @@ $('#hideAll').onclick=()=>{revealed.clear();st.showAll=false;document.querySelec
 $('#wrongOnly').onclick=()=>{st.wrongOnly=!st.wrongOnly;rerender(false);window.scrollTo(0,0)};
 let qt;$('#q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{st.q=e.target.value.trim();rerender(false);window.scrollTo(0,0)},250)});
 $('#totop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+
+// ---------- 조문별 퀴즈 ----------
+const QZ=(()=>{
+const NUM=/\d+월\s?\d+일|\d+월\s?말일|\d+분의\s?\d+|\d[\d,]*(?:\.\d+)?\s?(?:천만|백만|만|억|천)?\s?원|\d+(?:\.\d+)?\s?(?:년|개월|일|시간|회|명|세|배|퍼센트|%)/g;
+const DELEG=/보건복지부장관이\s?정하여\s?고시하는|대통령령|보건복지부령|정관|이사회/g;
+const SUBJ=/보건복지부장관|공단|심사평가원|이사장/g;
+const LIM=/이상|이하|이내|초과|미만/g;
+const DELEG_LAW=['대통령령','보건복지부령','보건복지부장관이 정하여 고시하는','정관'],DELEG_DOC=['정관','이사회','규정','대통령령','보건복지부령'];
+const SUBJ_OPTS=['보건복지부장관','공단','심사평가원','이사장','시ㆍ도지사'];
+const LIM_OPTS=['이상','이하','초과','미만','이내'];
+const HANG='①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
+const STOP=new Set(['경우','다음','해당','관한','관하여','대하여','따라','따른','위하여','그','이','각','호','항','조','및','또는','등','수','것','때','바','자','중','외','내','이하','이상','같다','한다','있다','없다','정하는','정한다','필요한','사항','규정']);
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+const shuffle=a=>{for(let k=a.length-1;k>0;k--){const j=rnd(k+1);[a[k],a[j]]=[a[j],a[k]]}return a};
+const hangul=c=>/[가-힣]/.test(c||'');
+const norm=s=>s.replace(/\s/g,'');
+const isDel=t=>/^(?:[①-⑳]\s*|\d+(?:의\d+)?\.\s*|[가-하](?:의\d+)?\.\s*)?삭제\s*(?:<[^>]*>)?$/.test(t);
+// 현행문: 개정으로 지워진 글자와 문단은 뺀다
+function cur(a){
+  return a.p.filter(pp=>pp[2]!=='gone').map(pp=>({l:pp[0],t:(typeof pp[1]==='string'?pp[1]:pp[1].filter(x=>typeof x==='string'||x.x!=='del').map(x=>typeof x==='string'?x:x.t).join('')).replace(/\s+/g,' ').trim()})).filter(x=>x.t&&!isDel(x.t));
+}
+function terms(p){
+  const out=[];let m;
+  NUM.lastIndex=0;
+  while((m=NUM.exec(p))){
+    const pre=p.slice(Math.max(0,m.index-1),m.index);
+    if(pre==='제'||/[\d,.]/.test(pre)) continue;
+    if(/^\d+년$/.test(norm(m[0]))&&+m[0].match(/\d+/)[0]>1900) continue;
+    out.push({c:'num',s:m.index,w:m[0]});
+  }
+  DELEG.lastIndex=0;
+  while((m=DELEG.exec(p))){if((m[0]==='정관'||m[0]==='이사회')&&(hangul(p[m.index-1])||/[「」]/.test(p[m.index-1]||'')||m[0]==='정관'&&/[가-힣]/.test(p[m.index+2]||'')&&!/[의에으이과과을은]/.test(p[m.index+2])))continue;out.push({c:'deleg',s:m.index,w:m[0]})}
+  SUBJ.lastIndex=0;
+  while((m=SUBJ.exec(p))){if(hangul(p[m.index-1]))continue;out.push({c:'subj',s:m.index,w:m[0]})}
+  LIM.lastIndex=0;
+  while((m=LIM.exec(p))){
+    if(!/(\d+(?:\.\d+)?\s?(?:천만|백만|만|억|천)?\s?(?:원|년|개월|일|시간|회|명|세|배|퍼센트|%)|\d+분의\s?\d+)\s?$/.test(p.slice(0,m.index))) continue;
+    out.push({c:'lim',s:m.index,w:m[0]});
+  }
+  return out.sort((a,b)=>a.s-b.s).filter((t,i,arr)=>!i||t.s>=arr[i-1].s+arr[i-1].w.length);
+}
+let POOL=null;
+function pool(){
+  if(POOL) return POOL;POOL={};
+  for(const id in A) for(const x of cur(A[id])) for(const t of terms(x.t)) if(t.c==='num'){
+    const k=norm(t.w).replace(/\d[\d,]*(?:\.\d+)?/g,'#');(POOL[k]||(POOL[k]=new Set())).add(t.w.replace(/\s+/g,' '));
+  }
+  return POOL;
+}
+function distract(t,k){
+  const w=t.w.replace(/\s+/g,' ');
+  if(t.c!=='num'){const base=t.c==='deleg'?('LDR'.includes(k)?DELEG_LAW:DELEG_DOC):t.c==='subj'?SUBJ_OPTS:LIM_OPTS;return shuffle(base.filter(x=>norm(x)!==norm(w))).slice(0,3)}
+  const pk=norm(w).replace(/\d[\d,]*(?:\.\d+)?/g,'#'),set=new Set();
+  for(const x of shuffle([...(pool()[pk]||[])].filter(x=>norm(x)!==norm(w)))){if(set.size>=3)break;set.add(x)}
+  let g=0;
+  while(set.size<3&&g++<60){
+    const v=w.replace(/\d+(?:\.\d+)?/g,n=>{const x=+n;return String(pick([x*2,Math.max(1,Math.round(x/2)),x+1,x>1?x-1:x+2,x*3,x+5].filter(y=>y!==x&&y>0)))});
+    if(norm(v)!==norm(w)) set.add(v);
+  }
+  return [...set].slice(0,3);
+}
+function clip(p,s,e,max=240){
+  if(p.length<=max) return [0,p.length];
+  let a=Math.max(0,s-Math.floor((max-(e-s))/2)),b=Math.min(p.length,a+max);a=Math.max(0,b-max);return [a,b];
+}
+const lab=a=>KN[a.id[0]]+a.no;
+const short=(s,n=60)=>{if(s.length<=n)return s;const c=s.slice(0,n),i=c.lastIndexOf(' ');return (i>n*.6?c.slice(0,i):c)+' …'};
+const strip=t=>t.replace(/^(?:[①-⑳]\s*|\d+(?:의\d+)?\.\s*|[가-하](?:의\d+)?\.\s*)/,'');
+
+/* 유형별 문제 만들기: a=조문, ps=현행 문단 */
+function mkBlank(a,ps){
+  const c=ps.flatMap((x,pi)=>terms(x.t).map(t=>({t,pi})));if(!c.length) return null;
+  const {t,pi}=pick(c),p=ps[pi].t,ds=distract(t,a.id[0]);if(ds.length<2) return null;
+  const [x,y]=clip(p,t.s,t.s+t.w.length),w=t.w.replace(/\s+/g,' '),o=shuffle([w,...ds]);
+  return {k:'mc',tag:'빈칸 고르기',id:'b'+pi+'.'+t.s,q:'빈칸에 들어갈 말은?',quote:{pre:(x?'… ':'')+p.slice(x,t.s),post:p.slice(t.s+t.w.length,y)+(y<p.length?' …':'')},o,a:o.indexOf(w),src:p,hl:[t.w]};
+}
+function mkOX(a,ps){
+  const c=ps.flatMap((x,pi)=>terms(x.t).filter(t=>t.c!=='lim').map(t=>({t,pi})));if(!c.length) return null;
+  const {t,pi}=pick(c),p=ps[pi].t,truth=Math.random()<.5;let w=t.w;
+  if(!truth){const ds=distract(t,a.id[0]);if(!ds.length)return null;w=ds[0]}
+  const [x,y]=clip(p,t.s,t.s+t.w.length,220);
+  return {k:'ox',tag:'OX',id:'o'+pi+'.'+t.s,q:'다음 내용이 맞으면 O, 틀리면 X',quote:{txt:(x?'… ':'')+p.slice(x,t.s),mark:w,after:p.slice(t.s+t.w.length,y)+(y<p.length?' …':'')},a:truth,src:p,hl:[t.w]};
+}
+function words(p){
+  // 빈칸으로 낼 만한 낱말(조사를 떼고 2글자 이상)
+  const out=[];const re=/[가-힣ㆍ]{2,}/g;let m;
+  while((m=re.exec(p))){
+    let w=m[0].replace(/(으로써|으로서|에서는|에게는|으로|에서|에게|부터|까지|하는|하여|하고|한다|된다|이나|이며|와|과|은|는|이|가|을|를|의|에|로|도|만)$/,'');
+    if(w.length<2||STOP.has(w)||/ㆍ$/.test(w)) continue;
+    out.push({c:'word',s:m.index,w});
+  }
+  return out;
+}
+function mkCloze(a,ps){
+  const c=ps.map((x,pi)=>({pi,ts:terms(x.t).filter(t=>t.c!=='lim'),ws:words(x.t)})).filter(x=>x.ts.length||x.ws.length);if(!c.length) return null;
+  const {pi,ts,ws}=pick(c),p=ps[pi].t;
+  let cand=ts.length&&Math.random()<.7?ts:ws.filter(w=>w.w.length>=2);if(!cand.length) cand=ts.length?ts:ws;
+  const nb=Math.min(cand.length,1+rnd(cand===ts?3:2));
+  const ch=shuffle(cand.slice()).slice(0,nb).sort((x,y)=>x.s-y.s).filter((t,i,arr)=>!i||t.s>=arr[i-1].s+arr[i-1].w.length);
+  const s0=ch[0].s,e0=ch[ch.length-1].s+ch[ch.length-1].w.length;if(e0-s0>260) return null;
+  const [x,y]=clip(p,s0,e0,260),parts=[];let last=x;
+  for(const t of ch){parts.push(p.slice(last,t.s));parts.push({a:t.w.replace(/\s+/g,' ')});last=t.s+t.w.length}
+  parts.push(p.slice(last,y));if(x)parts[0]='… '+parts[0];if(y<p.length)parts[parts.length-1]+=' …';
+  return {k:'cz',tag:'빈칸 쓰기',id:'c'+pi+'.'+ch.map(t=>t.s).join('-'),q:'빈칸을 직접 채우세요',parts,src:p,hl:ch.map(t=>t.w)};
+}
+// 각 호 예제 맞히기: 이 조의 호 목록에 있는 것 / 없는 것
+let ITEMS=null;
+function items(){
+  if(ITEMS) return ITEMS;ITEMS={};
+  for(const id in A){const k=id[0];for(const x of cur(A[id])) if(x.l===2){const s=strip(x.t);if(s.length>=4)(ITEMS[k]||(ITEMS[k]=[])).push({id,s})}}
+  return ITEMS;
+}
+function groups(ps){
+  // 같은 항(또는 본문) 아래 이어지는 호 묶음
+  const gs=[];let head=null,cur=null;
+  for(const x of ps){
+    if(x.l<2){head=x;cur=null;continue}
+    if(x.l===2){if(!cur){cur={head:head||ps[0],its:[]};gs.push(cur)}const s=strip(x.t);if(s.length>=2)cur.its.push(s)}
+  }
+  return gs.filter(g=>g.its.length>=3);
+}
+function mkItems(a,ps){
+  const gs=groups(ps);if(!gs.length) return null;
+  const g=pick(gs),own=g.its,ownN=new Set(ps.filter(x=>x.l===2).map(x=>norm(strip(x.t))));
+  const avg=own.reduce((x,s)=>x+Math.min(s.length,60),0)/own.length;
+  const other=shuffle((items()[a.id[0]]||[]).filter(x=>x.id!==a.id&&!ownN.has(norm(x.s))&&Math.abs(Math.min(x.s.length,60)-avg)<avg*.8+6));
+  const head=g.head.t,hq={txt:short(strip(head),160)};
+  if(Math.random()<.6||own.length<4){
+    if(!other.length) return null;
+    const right=other[0].s,o=shuffle([...shuffle(own.slice()).slice(0,3).map(s=>short(s)),short(right)]);
+    return {k:'mc',tag:'예제 맞히기',id:'i0.'+norm(right).slice(0,12),q:'다음 조문의 각 호에 해당하지 않는 것은?',quote:hq,o,a:o.indexOf(short(right)),src:head,hl:[],note:'오답 보기는 '+lab(A[other[0].id])+'에서 가져왔어요.',list:own};
+  }
+  if(other.length<3) return null;
+  const right=pick(own),o=shuffle([short(right),...other.slice(0,3).map(x=>short(x.s))]);
+  return {k:'mc',tag:'예제 맞히기',id:'i1.'+norm(right).slice(0,12),q:'다음 조문의 각 호에 해당하는 것은?',quote:hq,o,a:o.indexOf(short(right)),src:head,hl:[],list:own};
+}
+// 몇 항인지 맞히기
+function mkHang(a,ps){
+  const hs=ps.filter(x=>x.l===1&&HANG.includes(x.t[0]));if(hs.length<2) return null;
+  const h=pick(hs),body=strip(h.t);if(body.length<15) return null;
+  const nums=hs.map(x=>x.t[0]);let o=nums.length<=4?nums.slice():[h.t[0],...shuffle(nums.filter(n=>n!==h.t[0])).slice(0,3)];
+  o=o.sort((x,y)=>HANG.indexOf(x)-HANG.indexOf(y)).map(n=>'제'+(HANG.indexOf(n)+1)+'항');
+  return {k:'mc',tag:'몇 항?',id:'h'+h.t[0],q:'다음은 '+lab(a)+'의 몇 항일까요?',quote:{txt:short(body,240)},o,a:o.indexOf('제'+(HANG.indexOf(h.t[0])+1)+'항'),src:h.t,hl:[]};
+}
+// 조문 제목 맞히기(가까운 조문 제목을 오답으로)
+let ORD=null;
+function mkTitle(a,ps){
+  if(!ORD){ORD={};for(const id in A)(ORD[id[0]]||(ORD[id[0]]=[])).push(A[id])}
+  const arr=ORD[a.id[0]]||[],i=arr.indexOf(a);if(!a.title) return null;
+  const near=shuffle(arr.filter((b,j)=>Math.abs(j-i)<=12&&b.title&&b.title!==a.title&&b.title!=='삭제'));
+  const ts=[...new Set(near.map(b=>b.title))].slice(0,3);if(ts.length<3) return null;
+  const o=shuffle([a.title,...ts]);
+  return {k:'mc',tag:'제목 맞히기',id:'t',q:lab(a)+'의 조문 제목은?',quote:ps[0]?{txt:short(strip(ps[0].t),160)}:null,o,a:o.indexOf(a.title),src:ps[0]?ps[0].t:'',hl:[]};
+}
+const MAKERS=[[mkBlank,4],[mkCloze,3],[mkOX,3],[mkItems,3],[mkHang,2],[mkTitle,1]];
+function make(a,n){
+  const ps=cur(a);if(!ps.length) return [];
+  const out=[],seen=new Set(),used={};let g=0;
+  while(out.length<n&&g++<n*25){
+    // 같은 유형이 몰리지 않게, 많이 나온 유형은 가중치를 낮춘다
+    const ws=MAKERS.map(([f,w])=>w/(1+2*(used[f.name]||0)));let r=Math.random()*ws.reduce((x,y)=>x+y,0),f=MAKERS[0][0];
+    for(let i=0;i<ws.length;i++){r-=ws[i];if(r<0){f=MAKERS[i][0];break}}
+    const q=f(a,ps);if(!q||seen.has(q.id)) continue;
+    seen.add(q.id);used[f.name]=(used[f.name]||0)+1;out.push(q);
+  }
+  return out;
+}
+
+/* 화면 */
+const S={a:null,qs:[],i:0,ok:0,done:false};
+const LS='hilaw:qz';
+function rec(){try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return {}}}
+function save(id,ok,n){const r=rec();r[id]={ok,n,at:Date.now()};QZR=r;try{localStorage.setItem(LS,JSON.stringify(r))}catch(e){}
+  document.querySelectorAll('.qzb[data-qa="'+id+'"]').forEach(el=>{el.classList.add('done');el.textContent='퀴즈 '+ok+'/'+n})}
+function hl(src,ws){let h=esc(src);for(const w of ws){const e=esc(w);if(e) h=h.split(e).join('<mark>'+e+'</mark>')}return h}
+function open(id){
+  const a=A[id];if(!a) return;
+  S.a=a;S.qs=make(a,5);S.i=0;S.ok=0;S.done=false;
+  $('#qzTitle').textContent=lab(a)+' 퀴즈';
+  $('#qzWrap').classList.add('open');draw();
+}
+function close(){$('#qzWrap').classList.remove('open')}
+function draw(){
+  const b=$('#qzBody');
+  if(!S.qs.length){b.innerHTML='<div class="empty">이 조문은 문제로 만들 내용이 부족해요.</div>';return}
+  if(S.i>=S.qs.length){
+    save(S.a.id,S.ok,S.qs.length);
+    b.innerHTML='<div class="qz-end"><div class="qz-score">'+S.ok+' / '+S.qs.length+'</div><p>'+(S.ok===S.qs.length?'다 맞았어요.':'틀린 문제는 원문을 한 번 더 읽어 보세요.')+'</p><div class="qz-nav"><button class="chip act" data-qz="again">새 문제로 다시</button><button class="chip" data-qz="close">닫기</button></div></div>';
+    return;
+  }
+  const q=S.qs[S.i];
+  let h='<div class="qz-top"><span class="qz-tag">'+esc(q.tag)+'</span><span class="qz-n">'+(S.i+1)+' / '+S.qs.length+'</span></div><div class="qz-q">'+esc(q.q)+'</div>';
+  if(q.k==='cz'){
+    let bi=0;h+='<div class="qz-quote">'+q.parts.map(x=>typeof x==='string'?esc(x):'<input class="qz-in" data-i="'+(bi++)+'" autocomplete="off" autocapitalize="off" spellcheck="false" size="'+Math.max(3,Math.min(14,x.a.length+1))+'" aria-label="빈칸 '+bi+'">').join('')+'</div>';
+    h+='<div class="qz-nav"><button class="chip act" data-qz="check">확인</button><button class="chip" data-qz="giveup">모르겠어요</button></div>';
+  }else{
+    if(q.quote){
+      if(q.quote.pre!=null) h+='<div class="qz-quote">'+esc(q.quote.pre)+'<span class="qz-blank">　?　</span>'+esc(q.quote.post)+'</div>';
+      else if(q.quote.mark!=null) h+='<div class="qz-quote">'+esc(q.quote.txt)+'<u>'+esc(q.quote.mark)+'</u>'+esc(q.quote.after)+'</div>';
+      else h+='<div class="qz-quote">'+esc(q.quote.txt)+'</div>';
+    }
+    h+='<div class="qz-opts'+(q.k==='ox'?' ox':'')+'">'+(q.k==='ox'?['O','X'].map((x,i)=>'<button class="qz-o" data-o="'+i+'">'+x+'</button>').join(''):q.o.map((x,i)=>'<button class="qz-o" data-o="'+i+'"><b>'+(i+1)+'</b> '+esc(x)+'</button>').join(''))+'</div>';
+  }
+  h+='<div class="qz-fb" id="qzFb"></div>';
+  b.innerHTML=h;b.scrollTop=0;
+  const inp=b.querySelector('.qz-in');if(inp&&matchMedia('(pointer:fine)').matches) inp.focus();
+}
+function feedback(ok,extra){
+  const q=S.qs[S.i];if(ok)S.ok++;S.done=true;
+  let h='<div class="qz-res '+(ok?'ok':'ng')+'">'+(ok?'정답':'오답')+(extra||'')+'</div>';
+  if(q.list) h+='<div class="qz-src">'+esc(short(q.src,120))+'<ul>'+q.list.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>'+(q.note?'<small>'+esc(q.note)+'</small>':'')+'</div>';
+  else if(q.src) h+='<div class="qz-src">'+hl(q.src,q.hl)+'</div>';
+  h+='<div class="qz-nav"><button class="chip act" data-qz="next">'+(S.i+1<S.qs.length?'다음 문제':'결과 보기')+'</button></div>';
+  $('#qzFb').innerHTML=h;
+  const nx=$('#qzFb').querySelector('[data-qz=next]');nx.focus({preventScroll:true});nx.scrollIntoView({block:'nearest'});
+}
+function answerMC(i){
+  if(S.done) return;const q=S.qs[S.i],right=q.k==='ox'?(q.a?0:1):q.a;
+  document.querySelectorAll('#qzBody .qz-o').forEach((el,j)=>{el.disabled=true;if(j===right)el.classList.add('ok');else if(j===i)el.classList.add('ng')});
+  feedback(i===right,i===right?'':' · 답: '+(q.k==='ox'?(q.a?'O':'X'):(right+1)+'번'));
+}
+function checkCZ(give){
+  if(S.done) return;const q=S.qs[S.i],ans=q.parts.filter(x=>typeof x!=='string').map(x=>x.a);let all=true;
+  document.querySelectorAll('#qzBody .qz-in').forEach((el,j)=>{
+    const ok=!give&&norm(el.value)===norm(ans[j]);all=all&&ok;el.readOnly=true;
+    el.classList.add(ok?'ok':'ng');if(!ok){el.value=ans[j];el.size=Math.max(el.size,ans[j].length+1)}
+  });
+  document.querySelectorAll('#qzBody [data-qz=check],#qzBody [data-qz=giveup]').forEach(el=>el.remove());
+  feedback(all);
+}
+$('#qzBody').addEventListener('click',e=>{
+  const o=e.target.closest('.qz-o');if(o){answerMC(+o.dataset.o);return}
+  const c=e.target.closest('[data-qz]');if(!c) return;
+  const v=c.dataset.qz;
+  if(v==='check')checkCZ(false);else if(v==='giveup')checkCZ(true);
+  else if(v==='next'){S.i++;S.done=false;draw()}
+  else if(v==='again')open(S.a.id);else if(v==='close')close();
+});
+$('#qzBody').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.classList.contains('qz-in')){e.preventDefault();
+    const ins=[...document.querySelectorAll('#qzBody .qz-in')],j=ins.indexOf(e.target);
+    if(j<ins.length-1&&!ins[j+1].value)ins[j+1].focus();else checkCZ(false)}
+});
+document.addEventListener('keydown',e=>{
+  if(!$('#qzWrap').classList.contains('open')) return;
+  if(e.key==='Escape'){close();return}
+  if(e.target.tagName==='INPUT') return;
+  const q=S.qs[S.i];if(!q||S.done) return;
+  if(/^[1-4]$/.test(e.key)&&q.k==='mc'&&+e.key<=q.o.length) answerMC(+e.key-1);
+  if(q.k==='ox'&&/^[oOxX]$/.test(e.key)) answerMC(/[oO]/.test(e.key)?0:1);
+});
+$('#qzClose').onclick=close;$('#qzBg').onclick=close;
+$('#qzNew').onclick=()=>{if(S.a)open(S.a.id)};
+return {open,rec,make};
+})();
 
 // ---------- sheet (popups) ----------
 const stack=[];
