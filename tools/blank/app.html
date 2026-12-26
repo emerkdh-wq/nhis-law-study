@@ -46,11 +46,16 @@ input.b.try{border-color:var(--bad);background:var(--badbg)}
 .b.late{border-color:var(--mid);background:var(--midbg);color:var(--mid);font-weight:700}
 .b.no{border-color:var(--bad);background:var(--badbg);color:var(--bad);font-weight:700}
 .b s{font-weight:400;opacity:.75;margin-right:5px}
-#memo{background:var(--midbg);border-radius:10px;padding:8px 12px 10px;margin:0 0 12px}
-#memo label{font-size:13px;font-weight:700;color:var(--mid)}
-#memoTxt{display:block;width:100%;font:inherit;line-height:1.6;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--mid);border-radius:0;padding:4px 2px;margin-top:2px;resize:none;overflow:hidden}
+#memo{display:flex;gap:8px;align-items:flex-start;background:var(--midbg);border-radius:7px;padding:2px 9px;margin:0 0 8px;font-size:12.5px;line-height:1.5}
+#memo label,#memoSt{padding:2px 0}
+#memo label{font-weight:700;color:var(--mid);white-space:nowrap}
+#memoTxt{flex:1;min-width:0;font:inherit;color:var(--ink);background:transparent;border:0;padding:2px 0;resize:none;overflow:hidden}
 #memoTxt::placeholder{color:var(--muted);opacity:1}
-#memoTxt:focus{outline:2px solid var(--mid);outline-offset:3px;border-radius:4px}
+#memoTxt:focus{outline:0}
+#memo:focus-within{outline:1.5px solid var(--mid)}
+#memoSt{color:var(--muted);white-space:nowrap}
+#memoSt:empty{display:none}
+@media(hover:none){#memoTxt:focus{font-size:16px}} /* 아이폰은 16px보다 작은 입력칸을 누르면 화면을 확대한다 */
 #msg{min-height:1.7em;font-size:14px;color:var(--muted);margin-top:8px}
 .foot{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:9px 12px calc(9px + env(safe-area-inset-bottom))}
 .foot .row{max-width:752px;margin:0 auto;flex-wrap:nowrap}
@@ -95,8 +100,7 @@ kbd{font:12px ui-monospace,monospace;border:1px solid var(--line);border-radius:
     <div class="card">
       <div class="row sub"><span id="where"></span><span class="sp"></span><span id="score"></span></div>
       <div class="at" id="at"></div>
-      <div id="memo"><div class="row sub"><label for="memoTxt">내 힌트·약어</label><span class="sp"></span><span id="memoSt" role="status"></span></div>
-        <textarea id="memoTxt" rows="1" placeholder="이 조문의 힌트나 약어를 적어 두세요"></textarea></div>
+      <div id="memo"><label for="memoTxt">내 힌트</label><textarea id="memoTxt" rows="1" placeholder="힌트나 약어 쓰기"></textarea><span id="memoSt" role="status"></span></div>
       <div id="body"></div>
       <div id="msg" role="status"></div>
       <div class="row"><button class="chip" id="reroll">이 조문 빈칸 바꾸기</button><button class="chip" id="memoBtn">내 메모 보기</button></div>
@@ -192,7 +196,7 @@ function writeMemos(change){
 }
 const memoText=id=>{const m=memos()[id];return m&&typeof m.t==='string'?m.t:''};
 const saveMemo=(id,t)=>writeMemos(all=>{if(t.trim())all[id]={t,at:Date.now()};else delete all[id]});
-function fitMemo(){const e=$('memoTxt');e.style.height='auto';e.style.height=e.scrollHeight+2+'px'}
+function fitMemo(){const e=$('memoTxt');e.style.height='auto';e.style.height=e.scrollHeight+'px'}
 function showMemo(){
   $('memo').hidden=!set.memo;
   for(const b of ['memoBtn','memoBtn2']) $(b).setAttribute('aria-pressed',set.memo);
@@ -202,7 +206,9 @@ function toggleMemo(){set.memo=!set.memo;LS.set('set',set);showMemo()}
 function memoInfo(t){
   $('memoInfo').textContent=t||'메모 '+Object.keys(memos()).length+'개. 이 브라우저에 저장되고 조문 받아쓰기에서도 볼 수 있어요. 다른 기기로 옮기거나 백업할 때는 파일로 내보내세요.';
 }
-$('memoTxt').oninput=()=>{fitMemo();$('memoSt').textContent=saveMemo(cur().id,$('memoTxt').value)?'저장됨':'이 브라우저에서는 저장이 막혀 있어요'};
+$('memoTxt').onfocus=$('memoTxt').onblur=fitMemo;
+$('memoTxt').oninput=()=>{$('memoSt').textContent=saveMemo(cur().id,$('memoTxt').value)?'저장됨':'이 브라우저에서는 저장이 막혀 있어요';fitMemo()};
+addEventListener('resize',()=>{if(!$('memo').hidden)fitMemo()});
 $('memoBtn').onclick=$('memoBtn2').onclick=toggleMemo;
 $('memoOut').onclick=()=>{
   if(!Object.keys(memos()).length){memoInfo('내보낼 메모가 아직 없어요.');return}
