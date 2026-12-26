@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>조문 듣기 · 국민건강보험법령</title>
+<style>
+:root{color-scheme:light;--bg:#f7f4ee;--card:#fffdf9;--ink:#1f1d1a;--muted:#6f6a62;--line:#e3ddd2;--accent:#7a3b1d;--soft:#f3eee4;--dec:#2e7d4f;--rule:#2457a6;--now:#fff1d0;--blank:#e9e3d6;--bad:#b42318}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#16171a;--card:#1e2024;--ink:#e6e3dd;--muted:#9b978f;--line:#33363c;--accent:#e3a27c;--soft:#25272c;--dec:#6fcf97;--rule:#7fb0ff;--now:#3a2d0c;--blank:#34373e;--bad:#ff8a80}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;padding-bottom:calc(200px + env(safe-area-inset-bottom))}
+button,select,a.btn{font:inherit;font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:42px;padding:0 12px;cursor:pointer}
+button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+.in{max-width:760px;margin:0 auto}
+.head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+h1{font-size:18px;margin:0;flex:1}
+.head a{color:var(--accent);font-size:14px}
+.pick{display:flex;gap:8px}
+#ch{flex:1;min-width:0}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}
+.seg button{border:0;border-radius:0}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+main{max-width:760px;margin:0 auto;padding:10px 14px}
+.p{padding:4px 10px;border-radius:8px;cursor:pointer}
+.p.l2{padding-left:26px}.p.l3{padding-left:42px}.p.l4,.p.l5{padding-left:58px}
+.h{font-weight:700;margin-top:22px;border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+.h.D{border-color:var(--dec);color:var(--dec)}.h.R{border-color:var(--rule);color:var(--rule)}
+.on{background:var(--now)}
+.b{background:var(--blank);color:transparent;border-radius:5px;padding:0 4px}
+.b.s{color:var(--accent);font-weight:700}
+.msg{padding:40px 10px;text-align:center;color:var(--muted)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+#now{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.time{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+#seek{flex:1;min-width:0;accent-color:var(--accent);height:28px}
+.row{display:flex;gap:6px;justify-content:center;align-items:center}
+.row+.row{margin-top:8px}
+.row button{min-width:48px}
+#play{background:var(--accent);color:var(--bg);border-color:var(--accent);min-width:76px;font-size:18px}
+a.btn{white-space:nowrap;display:inline-flex;align-items:center;text-decoration:none}
+#err{color:var(--bad);font-size:13px}
+#err:empty{display:none}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div class="head"><h1>조문 듣기</h1><a href="../">법령 보기</a></div>
+  <div class="pick">
+    <select id="ch" aria-label="장"></select>
+    <div class="seg" role="group" aria-label="읽는 방식"><button id="mN">일반</button><button id="mQ">빈칸 퀴즈</button></div>
+  </div>
+</div></header>
+<main id="main"><div class="msg">불러오는 중…</div></main>
+<div class="bar"><div class="in">
+  <div id="err" role="alert"></div>
+  <div id="now">조문을 누르면 거기서부터 읽습니다</div>
+  <div class="time"><span id="cur">0:00</span><input id="seek" type="range" min="0" max="1" step="1" value="0" aria-label="재생 위치"><span id="dur">0:00</span></div>
+  <div class="row">
+    <button id="prev" aria-label="이전 조문">⏮</button>
+    <button id="back" aria-label="10초 뒤로">−10초</button>
+    <button id="play" aria-label="재생">▶</button>
+    <button id="fwd" aria-label="10초 앞으로">+10초</button>
+    <button id="next" aria-label="다음 조문">⏭</button>
+  </div>
+  <div class="row">
+    <select id="rate" aria-label="속도"><option value="0.8">0.8배</option><option value="1">1.0배</option><option value="1.2">1.2배</option><option value="1.5">1.5배</option><option value="1.8">1.8배</option></select>
+    <select id="rep" aria-label="반복"><option value="all">다음 장까지 이어서</option><option value="ch">이 장 반복</option><option value="art">이 조 반복</option></select>
+    <a class="btn" id="save" download>파일 저장</a>
+  </div>
+</div></div>
+<audio id="au" preload="metadata"></audio>
+<script>
+// 장별 MP3를 <audio>로 재생한다. 브라우저 음성(Web Speech)과 달리 화면이 꺼져도 계속 나온다.
+const $=s=>document.querySelector(s),au=$('#au');
+const LS={get(k,d){try{const v=localStorage.getItem('hilisten:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('hilisten:'+k,JSON.stringify(v))}catch(e){}}};
+const S={idx:null,ch:LS.get('ch','1'),mode:LS.get('mode','n'),rep:LS.get('rep','all'),rate:LS.get('rate',1),it:[],i:-1,token:0,pend:null,lastSave:0};
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x};
+const info=()=>S.idx.ch[S.ch][S.mode];
+const T=k=>S.it[k][S.mode];                       // 문단 시작 시각
+const pos=()=>S.pend!=null?S.pend:au.currentTime;   // 메타데이터가 오기 전에는 가려는 위치
+const err=t=>{$('#err').textContent=t||''};
+
+function at(t){let lo=0,hi=S.it.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(T(m)<=t+.05)lo=m;else hi=m-1}return lo}
+function headOf(k){while(k>0&&!S.it[k].h)k--;return k}
+function groupOf(k){let a=k,b=k;const g=S.it[k].g;while(a>0&&S.it[a-1].g===g)a--;while(b+1<S.it.length&&S.it[b+1].g===g)b++;return [a,b]}
+
+function render(){
+  $('#main').innerHTML=S.it.map((x,k)=>{
+    if(x.h)return '<div class="p h '+x.a[0]+'" data-k="'+k+'">'+esc(x.s[0])+'</div>';
+    let n=0;return '<div class="p l'+x.lv+'" data-k="'+k+'">'+x.s.map(s=>typeof s==='string'?esc(s):S.mode==='q'?'<span class="b" data-t="'+x.r[n++]+'">'+esc(s[0])+'</span>':esc(s[0])).join('')+'</div>'}).join('');
+}
+function seek(t,play){
+  t=Math.max(0,t);
+  if(au.readyState>=1){S.pend=null;au.currentTime=t}else S.pend=t;
+  if(play)start();
+  tick(true);
+}
+function start(){const p=au.play();if(p)p.catch(e=>{if(e.name!=='AbortError')err('재생하지 못했습니다. ▶를 한 번 더 눌러 주세요.')})}
+
+async function load(ch,o={}){
+  const tk=++S.token;S.ch=String(ch);LS.set('ch',S.ch);$('#ch').value=S.ch;err('');
+  const f=info(),src='audio/'+f.f+'?v='+f.b;
+  // 화면이 꺼진 채 다음 장으로 넘어갈 때 끊기지 않도록 시간표를 기다리지 않고 바로 재생을 건다
+  S.it=[];S.i=-1;S.pend=o.t||0;au.src=src;au.playbackRate=au.defaultPlaybackRate=S.rate;
+  if(o.play)start();
+  $('#save').href='audio/'+f.f;$('#save').download='국민건강보험법_'+S.idx.ch[S.ch].name.replace(/\s/g,'_')+(S.mode==='q'?'_빈칸퀴즈':'')+'.mp3';
+  $('#save').textContent='저장 '+Math.round(f.b/1e6)+'MB';
+  $('#seek').max=f.d;$('#dur').textContent=fmt(f.d);
+  try{
+    const r=await fetch('audio/ch'+S.ch+'.json',{cache:'no-cache'});if(!r.ok)throw 0;
+    const it=await r.json();if(tk!==S.token)return;S.it=it;
+  }catch(e){if(tk===S.token)$('#main').innerHTML='<div class="msg">조문 글을 불러오지 못했습니다. 소리는 그대로 들을 수 있습니다.</div>';return}
+  render();
+  if(o.id){const k=S.it.findIndex(x=>x.a===o.id);if(k>=0)seek(T(k))}
+  tick(true);
+}
+function setMode(m){
+  if(m===S.mode)return;
+  const k=S.i,play=!au.paused; // 같은 문단의 처음부터 이어 듣는다
+  S.mode=m;LS.set('mode',m);modeUI();
+  load(S.ch,{t:k>=0?S.it[k][m]:0,play});
+}
+function modeUI(){$('#mN').setAttribute('aria-pressed',S.mode==='n');$('#mQ').setAttribute('aria-pressed',S.mode==='q')}
+
+function tick(force){
+  const t=pos();
+  $('#cur').textContent=fmt(t);if(!S.drag)$('#seek').value=t;
+  if(!S.it.length)return;
+  const k=at(t);
+  if(S.rep==='art'&&!force&&S.i>=0&&!au.paused&&S.pend==null){
+    const [a,b]=groupOf(S.i),end=b+1<S.it.length?T(b+1):info().d-.4;
+    if(t>=end-.15&&t<end+3){au.currentTime=T(a);return}
+  }
+  if(S.mode==='q'&&S.it[k].r)document.querySelectorAll('.p[data-k="'+k+'"] .b').forEach(b=>b.classList.toggle('s',t>=+b.dataset.t));
+  if(k!==S.i){
+    if(S.i>=0&&S.mode==='q')document.querySelectorAll('.p[data-k="'+S.i+'"] .b').forEach(b=>b.classList.toggle('s',S.i<k));
+    S.i=k;document.querySelector('.on')?.classList.remove('on');
+    const el=document.querySelector('.p[data-k="'+k+'"]');el.classList.add('on');
+    if(!document.hidden){const r=el.getBoundingClientRect(),top=$('header').offsetHeight,bot=$('.bar').offsetHeight;if(r.top<top+8||r.bottom>innerHeight-bot-8)scrollBy({top:r.top-top-(innerHeight-top-bot)*.3,behavior:force?'auto':'smooth'})}
+    const h=S.it[headOf(k)].s[0];
+    if(h!==S.title){S.title=h;$('#now').textContent=h;meta(h)}
+  }
+  if(force||Date.now()-S.lastSave>4000)savePos(t)
+}
+function savePos(t){S.lastSave=Date.now();LS.set('pos',{ch:S.ch,mode:S.mode,t:Math.floor(t)})}
+function jump(d){ // 조문(시행령·시행규칙 포함) 단위 이동
+  if(!S.it.length)return;const cur=headOf(at(pos()));let k;
+  if(d<0){k=pos()-T(cur)>3?cur:headOf(Math.max(0,cur-1))}
+  else{k=cur+1;while(k<S.it.length&&!S.it[k].h)k++;if(k>=S.it.length){nextCh(!au.paused);return}}
+  seek(T(k));
+}
+function nextCh(play){const ks=Object.keys(S.idx.ch),n=ks[(ks.indexOf(S.ch)+1)%ks.length];load(n,{play})}
+
+function meta(t){
+  if(!('mediaSession' in navigator))return;
+  navigator.mediaSession.metadata=new MediaMetadata({title:t,artist:S.idx.ch[S.ch].name+(S.mode==='q'?' · 빈칸 퀴즈':''),album:'국민건강보험법 듣기'});
+}
+function posState(){try{if(au.duration)navigator.mediaSession?.setPositionState?.({duration:au.duration,playbackRate:au.playbackRate,position:Math.min(au.currentTime,au.duration)})}catch(e){}}
+if('mediaSession' in navigator)for(const [a,f] of [['play',()=>start()],['pause',()=>au.pause()],['previoustrack',()=>jump(-1)],['nexttrack',()=>jump(1)],['seekto',e=>seek(e.seekTime)]])
+  try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}
+
+au.addEventListener('loadedmetadata',()=>{if(S.pend!=null){const t=S.pend;S.pend=null;if(t)au.currentTime=t}au.playbackRate=S.rate;posState()});
+au.addEventListener('timeupdate',()=>tick());
+au.addEventListener('seeked',posState);
+for(const e of ['pagehide','visibilitychange'])addEventListener(e,()=>{if(S.idx)savePos(pos())},true);
+au.addEventListener('pause',()=>{if(S.idx&&S.pend==null)savePos(au.currentTime)});
+for(const e of ['play','pause'])au.addEventListener(e,()=>{const on=!au.paused;$('#play').textContent=on?'⏸':'▶';$('#play').setAttribute('aria-label',on?'일시정지':'재생');if(on)err('');if('mediaSession' in navigator)navigator.mediaSession.playbackState=on?'playing':'paused';posState()});
+au.addEventListener('ended',()=>{
+  if(S.rep==='ch'){seek(0,true)}
+  else if(S.rep==='art'&&S.i>=0){seek(T(groupOf(S.i)[0]),true)}
+  else nextCh(true);
+});
+au.addEventListener('error',()=>{if(au.getAttribute('src'))err('음성 파일을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.')});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){S.i=-1;tick(true)}});
+
+$('#play').onclick=()=>au.paused?start():au.pause();
+$('#prev').onclick=()=>jump(-1);$('#next').onclick=()=>jump(1);
+$('#back').onclick=()=>seek(pos()-10);$('#fwd').onclick=()=>seek(Math.min(info().d-1,pos()+10));
+$('#seek').oninput=e=>{S.drag=true;$('#cur').textContent=fmt(e.target.value)};
+$('#seek').onchange=e=>{S.drag=false;seek(+e.target.value)};
+$('#rate').onchange=e=>{S.rate=+e.target.value;LS.set('rate',S.rate);au.playbackRate=au.defaultPlaybackRate=S.rate;posState()};
+$('#rep').onchange=e=>{S.rep=e.target.value;LS.set('rep',S.rep)};
+$('#ch').onchange=e=>load(e.target.value,{play:!au.paused});
+$('#mN').onclick=()=>setMode('n');$('#mQ').onclick=()=>setMode('q');
+$('#main').onclick=e=>{const p=e.target.closest('.p');if(p)seek(T(+p.dataset.k),true)};
+
+fetch('audio/index.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(async d=>{
+  S.idx=d;
+  $('#ch').innerHTML=Object.entries(d.ch).map(([k,c])=>'<option value="'+k+'">'+esc(c.name)+' ('+Math.round(c.n.d/60)+'분)</option>').join('');
+  $('#rate').value=String(S.rate);$('#rep').value=S.rep;
+  const m=location.hash.match(/^#([LDR][\d-]+)(q)?$/),last=LS.get('pos',null);
+  if(m){ // 법령 페이지에서 넘어온 조문
+    S.mode=m[2]?'q':'n';modeUI();history.replaceState(null,'',location.pathname);
+    for(const k of Object.keys(d.ch)){const it=await fetch('audio/ch'+k+'.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>[]);if(it.some(x=>x.a===m[1]))return load(k,{id:m[1]})}
+  }
+  modeUI();
+  if(!d.ch[S.ch])S.ch='1';
+  load(S.ch,{t:last&&last.ch===S.ch&&last.mode===S.mode?last.t:0});
+}).catch(()=>{$('#main').innerHTML='<div class="msg">데이터를 불러오지 못했습니다. 새로고침해 주세요.</div>'});
+</script>
+</body>
+</html>

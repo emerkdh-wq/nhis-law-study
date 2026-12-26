@@ -205,6 +205,7 @@ body.tts .ah{cursor:pointer}
       <select id="plScope" aria-label="범위"><option value="all">끝까지</option><option value="ch">이 장 반복</option><option value="one">이 조 반복</option></select>
       <button class="chip" id="plQuiz" aria-pressed="false">빈칸 퀴즈</button>
       <select id="plGap" aria-label="빈칸 쉬는 시간"><option value="2">2초</option><option value="3">3초</option><option value="5">5초</option></select>
+      <a class="chip" id="plMp3" href="listen/" style="text-decoration:none;color:var(--ink);display:inline-flex;align-items:center">화면 끄고 듣기</a>
       <span class="pl-sp"></span>
       <button class="ib" id="plClose" aria-label="듣기 닫기">✕</button>
     </div>
@@ -745,6 +746,7 @@ function plUI(){
 function plOpen(on){TT.open=on;$('#player').hidden=!on;document.body.classList.toggle('tts',on);$('#ttsBtn').setAttribute('aria-pressed',on);if(!on){ttsPause();mark(null);TT.ids=[]}plUI()}
 $('#ttsBtn').onclick=()=>plOpen(!TT.open);
 $('#plClose').onclick=()=>plOpen(false);
+$('#plMp3').onclick=()=>{const id=st.tab==='law'&&(TT.ids[TT.i]||visibleId());ttsPause();$('#plMp3').href='listen/'+(id?'#'+id+(TT.quiz?'q':''):'')}; // MP3 페이지에서 같은 조문부터
 $('#plPlay').onclick=()=>{if(TT.playing)ttsPause();else if(TT.ids.length)ttsPlay();else ttsStart()};
 $('#plPrev').onclick=()=>ttsJump(-1);$('#plNext').onclick=()=>ttsJump(1);
 $('#plRate').onchange=e=>{TT.rate=+e.target.value;LS.set('ttsRate',TT.rate);if(TT.playing){ttsPause();ttsPlay()}};
