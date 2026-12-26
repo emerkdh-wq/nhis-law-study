@@ -40,7 +40,7 @@ tbody:last-child tr:last-child>*{border-bottom:0}
 table button{display:block;width:100%;min-height:44px;height:100%;border:0;border-radius:0;background:none;text-align:left;padding:8px 10px}
 table.fix thead button{white-space:normal}
 thead button{font-weight:700;font-size:13px;color:var(--muted);background:var(--soft);white-space:nowrap}
-.big{min-width:1130px}
+.big{min-width:1160px}
 .big th:first-child{position:sticky;left:0;z-index:2;background:var(--card);width:118px;min-width:118px}
 thead th,.big thead th:first-child{background:var(--soft)}
 .big tbody th button{font-weight:700}
@@ -48,7 +48,8 @@ thead th,.big thead th:first-child{background:var(--soft)}
 .g{display:block;font-size:12px;font-weight:700;color:var(--accent)}
 .ln>span{display:block}
 .ln>span+span{margin-top:3px}
-.big :is(th,td):nth-child(6){min-width:236px}
+.big :is(th,td):is(:nth-child(4),:nth-child(5)){min-width:126px}
+.big :is(th,td):nth-child(6){min-width:270px}
 .jo{display:block;font-size:12px;font-weight:400;color:var(--accent);margin-top:2px}
 .none{color:var(--muted)}
 .cv.hid{background:var(--hid)}
@@ -168,7 +169,7 @@ function drawTable(){
   const rows=DB.com.map(c=>{
     const first=c.g!==prev&&prev?' class="first"':'';prev=c.g;
     return '<tr'+first+'><th scope="row" class="cv"><button data-cell="'+c.k+'.bl"><span class="g">'+esc(c.g)+'</span><span>'+nameH(c)+'</span><span class="jo">'+esc(c.ref)+'</span></button></th>'+
-      DB.cols.map(([f])=>cell('<span class="ln">'+c[f][0].split('\n').map(x=>'<span'+(/^추천 (없음|규정)/.test(x)?' class="none"':'')+'>'+esc(x)+'</span>').join('')+'</span>'+(c[f][1]?'<span class="jo">'+esc(fulls(c[f][1]))+'</span>':''),c[f][1]?'data-cell="'+c.k+'.'+f+'"':'data-none',c[f][1]?'':'none')).join('')+'</tr>';
+      DB.cols.map(([f])=>cell('<span class="ln">'+c[f][0].split('\n').map(x=>'<span>'+esc(x)+'</span>').join('')+'</span>'+(c[f][1]?'<span class="jo">'+esc(fulls(c[f][1]))+'</span>':''),c[f][1]?'data-cell="'+c.k+'.'+f+'"':'data-none',c[f][1]?'':'none')).join('')+'</tr>';
   }).join('');
   const mem=DB.com.map(c=>'<section><h3>'+nameH(c)+' <span class="jo">'+esc(fulls(c.memref))+'</span></h3><table><tbody>'+
     c.mem.map(m=>'<tr><td>'+esc(m[0])+'</td>'+cell('<span>'+esc(m[1])+'</span>','data-refs="'+esc(c.memref)+'"')+'</tr>').join('')+
