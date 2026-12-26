@@ -337,7 +337,7 @@ function para(s,pid,ctx,kind){
 }
 const KN={L:'',D:'영 ',R:'규칙 ',J:'',I:'',S:'',O:''};
 function qzBtn(a){
-  if(!a.p.length) return '';
+  if(a.p.every(pp=>pp[2]==='gone'||/^삭제/.test(txt(pp[1]).trim()))) return '';
   const r=QZR[a.id];
   return '<button class="qzb'+(r?' done':'')+'" data-qa="'+a.id+'" title="이 조문으로 퀴즈 풀기">퀴즈'+(r?' '+r.ok+'/'+r.n:'')+'</button>';
 }
