@@ -13,7 +13,6 @@ d = json.load(open(os.path.join(ROOT, 'data.json'), encoding='utf-8'))
 # ---------- 일정 (여기만 고치면 된다) ----------
 START, EXAM = date(2026, 12, 27), date(2027, 5, 8)
 PAGE = 400   # 별표 그림 1쪽을 글자 수로 친 값
-RSKIP = {'10'}   # 삭제된 시행규칙 별표
 CHUNK = 6    # 긴 별표는 이 쪽수씩 끊는다
 END = None   # 범위의 끝: 맨 마지막 조문까지
 # 1회독: (첫날, 시작 조문). 끝은 다음 줄의 시작 조문 바로 앞. 새 조문은 월~금에 나눈다.
@@ -54,16 +53,6 @@ def tables(a, name, title, n, g, c):
         items.append({'i': f'{name}.{s}', 'n': name + (f' {s + 1}~{e}쪽' if n > CHUNK else ''), 't': title, 'a': a['id'], 'w': PAGE * (e - s), 'g': g, 'c': c})
 
 
-# 시행규칙 별표 -> 처음 인용한 시행규칙 조문
-rbx = {}
-for b in d['rbyeol'].keys() - RSKIP:
-    pat = re.compile(r'(?<!영 )(?<!영」 )별표\s?' + b + r'(?![\d의])')
-    host = next((a['id'] for a in d['rule'] if any(pat.search(text(p[1])) for p in a['p'])), None)
-    assert host, f'시행규칙 별표 {b}가 딸린 조문을 찾을 수 없음'
-    rbx.setdefault(host, []).append(b)
-for v in rbx.values():
-    v.sort()
-
 kids = {}
 for arts, par in ((d['dec'], d['dpar']), (d['rule'], d['rpar'])):
     for a in arts:
@@ -76,10 +65,8 @@ for l in d['law']:
         if '삭제' in a['title'] and len(a['title']) < 5:
             continue
         items.append({'i': a['id'], 'n': KIND[a['id'][0]] + ' ' + a['no'], 't': a['title'], 'a': a['id'], 'w': size(a), 'g': l, 'c': chap})
-        for b in d['dbx'].get(a['id'], []):   # 별표는 딸린 조문 바로 뒤에
+        for b in d['dbx'].get(a['id'], []):   # 시행령 별표는 딸린 조문 바로 뒤에. 시행규칙 별표는 사용자 요청으로 뺀다
             tables(a, '영 별표 ' + b, d['btitle'][b], len(d['byeol'][b]), l, chap)
-        for b in rbx.get(a['id'], []):
-            tables(a, '규칙 별표 ' + b, a['title'], len(d['rbyeol'][b]), l, chap)
 DOCN = {}
 for doc in d['docs']:
     DOCN[doc['key']] = doc['name']
@@ -299,7 +286,7 @@ fin = [
     ('오답: 1~4장', [('wrong', 120, '1~4장 오답', '틀린 조문을 원문으로 보고 다시 말하기', ['blank', 'quiz']), ('num', 60, '1~4장 숫자·기간', '숫자·기간 빈칸만 풀기', ['blank'])]),
     ('오답: 5~9장, 공단 규정', [('wrong', 120, '5~9장과 규정 오답', '틀린 조문을 원문으로 보고 다시 말하기', ['blank', 'quiz', 'site']), ('num', 60, '5~9장 숫자·기간', '숫자·기간 빈칸만 풀기', ['blank'])]),
     ('숫자·기간 전 범위', [('num', 120, '법령 숫자·기간', '1~9장 숫자·기간 빈칸만 풀기', ['blank']), ('reg', 60, '규정 숫자·기간', '학습 사이트에서 숫자·기간 빈칸만 켜고 보기', ['site'])]),
-    ('위원회, 별표', [('comm', 80, '위원회 비교표', '가리고 외우기 → 퀴즈', ['committee']), ('byeol', 100, '시행령·시행규칙 별표', '별표 제목을 보고 핵심 숫자 말하기', ['site'])]),
+    ('위원회, 별표', [('comm', 80, '위원회 비교표', '가리고 외우기 → 퀴즈', ['committee']), ('byeol', 100, '시행령·직제규정 별표', '별표 제목을 보고 핵심 숫자 말하기', ['site'])]),
     ('마지막 정리', [('wrong', 120, '끝까지 틀리는 것만', '새로운 것은 보지 말고 오답과 내 힌트만 훑기', ['blank']), ('num', 60, '숫자·기간 훑기', '끝나면 신분증과 수험표를 챙기고 일찍 자기', ['blank'])]),
 ]
 for x, (m, ts) in zip(dates(FINAL, EXAM), fin):
