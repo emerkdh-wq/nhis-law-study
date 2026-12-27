@@ -438,7 +438,7 @@ function renderDoc(main){
 function navHTML(){
   const tabs=[['law','법령'],...D.docs.map(d=>[d.key,d.name])];
   const ch=st.tab==='law'?D.ch:DOC[st.tab].ch;
-  $('#chaps').innerHTML=tabs.map(t=>'<button class="tab" data-tab="'+t[0]+'" aria-pressed="'+(st.tab===t[0])+'">'+esc(t[1])+'</button>').join('')+'<span class="tsep"></span>'+
+  $('#chaps').innerHTML='<a href="plan/" style="font-weight:700">오늘 공부</a><span class="tsep"></span>'+tabs.map(t=>'<button class="tab" data-tab="'+t[0]+'" aria-pressed="'+(st.tab===t[0])+'">'+esc(t[1])+'</button>').join('')+'<span class="tsep"></span>'+
     ch.map((c,i)=>'<a href="#ch-'+c[1]+'" data-ci="'+i+'">'+esc(c[0].replace(/^제(\d+)장\s*/,'$1. '))+'</a>').join('');
 }
 function setTab(t){if(st.tab===t)return;st.tab=t;LS.set('tab',t);st.wrongOnly=false;navHTML();rerender(false);window.scrollTo(0,0)}
@@ -1090,7 +1090,7 @@ fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   if(st.tab!=='law'&&!DOC[st.tab])st.tab='law';
   navHTML();
   rerender(false);
-  if(location.hash){const el=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(el)el.scrollIntoView()}
+  if(location.hash){const el=document.getElementById(hk);if(el)el.scrollIntoView();else if(/^[DR]\d/.test(hk)){const s=document.querySelector('[data-a="'+CSS.escape(hk)+'"]');if(s){s.scrollIntoView();window.scrollBy(0,-130)}}} // 시행령·규칙 조문 주소(#D19)도 바로 이동
 }).catch(()=>{$('#main').innerHTML='<div class="empty">데이터를 불러오지 못했습니다. 새로고침해 주세요.</div>'});
 }
 </script>

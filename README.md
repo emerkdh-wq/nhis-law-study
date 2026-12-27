@@ -23,6 +23,12 @@ GitHub Pages로 배포합니다 (Settings → Pages → Branch: main, / (root)).
 
 음성은 Google Cloud Text-to-Speech(ko-KR-Neural2-A)로 만들었습니다. `data.json`을 고친 뒤에는 `python3 tools/listen/build.py`로 다시 만듭니다(키는 환경 변수 `GOOGLE_TTS_API_KEY`, `--count`로 글자 수만 확인). 별표와 삭제된 조문은 읽지 않습니다.
 
+## 매일 공부 스케줄 (`plan/`)
+
+시험일(2027. 5. 8.)까지 날마다 할 일과 외울 조문을 보여 주는 페이지입니다. 첫 화면은 오늘 할 일이고, 전체 일정 탭은 인쇄할 수 있습니다. 완료 표시는 브라우저에만 저장됩니다(localStorage `nhis-plan:done`, 날짜와 할 일 종류로 저장).
+
+일정은 `tools/plan/build.py` 위쪽의 날짜와 시작 조문으로 정하고, 하루 분량은 글자 수로 고르게 나눕니다. 별표 그림은 1쪽을 400자로 칩니다. `data.json`(공단 규정 개정 포함)이나 일정을 고친 뒤 `python3 tools/plan/build.py`를 실행하면 `plan/index.html`을 다시 만듭니다. 이미 한 완료 표시는 그대로 남습니다.
+
 ## 장별 퀴즈 (`quiz/`)
 
 제1~9장을 골라 객관식·OX·빈칸 채우기를 푸는 페이지입니다. 파일 하나(`quiz/index.html`)로 동작하며, 문제는 풀 때마다 조문에서 새로 만듭니다. 오답 노트와 정답률은 브라우저에만 저장됩니다. 조문 데이터가 파일 안에 들어 있어 `data.json`을 고치면 퀴즈도 다시 만들어야 합니다.
