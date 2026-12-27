@@ -586,10 +586,6 @@ const NUM=/\d+월\s?\d+일|\d+월\s?말일|\d+분의\s?\d+|\d[\d,]*(?:\.\d+)?\s?
 const DELEG=/보건복지부장관이\s?정하여\s?고시하는|대통령령|보건복지부령|정관|이사회/g;
 const SUBJ=/보건복지부장관|공단|심사평가원|이사장/g;
 const LIM=/이상|이하|이내|초과|미만/g;
-const DELEG_LAW=['대통령령','보건복지부령','정관'],DELEG_DOC=['정관','이사회','규정','대통령령','보건복지부령'];
-const SUBJ_OPTS=['보건복지부장관','공단','심사평가원','이사장','시ㆍ도지사'],SUBJ_DOC=['이사장','공단','상임이사','보건복지부장관'];
-const LIM_OPTS=['이상','이하','초과','미만','이내'];
-const HANG='①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
 const STOP=new Set(['경우','다음','해당','관한','관하여','대하여','따라','따른','위하여','그','이','각','호','항','조','및','또는','등','수','것','때','바','자','중','외','내','이하','이상','같다','한다','있다','없다','정하는','정한다','필요한','사항','규정']);
 const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
 const shuffle=a=>{for(let k=a.length-1;k>0;k--){const j=rnd(k+1);[a[k],a[j]]=[a[j],a[k]]}return a};
@@ -638,19 +634,6 @@ function pool(){
   }
   return POOL;
 }
-function distract(t,k){
-  const w=t.w.replace(/\s+/g,' ');
-  if(t.c==='deleg'&&/고시/.test(w)) return [];
-  if(t.c!=='num'){const base=t.c==='deleg'?('LDR'.includes(k)?DELEG_LAW:DELEG_DOC):t.c==='subj'?('LDR'.includes(k)?SUBJ_OPTS:SUBJ_DOC):LIM_OPTS;return shuffle(base.filter(x=>norm(x)!==norm(w))).slice(0,3)}
-  const pk=norm(w).replace(/\d[\d,]*(?:\.\d+)?/g,'#'),set=new Set();
-  for(const x of shuffle([...(pool()[pk]||[])].filter(x=>norm(x)!==norm(w)))){if(set.size>=3)break;set.add(x)}
-  let g=0;
-  while(set.size<3&&g++<60){
-    const v=w.replace(/\d+(?:\.\d+)?/g,n=>{const x=+n;return String(pick([x*2,Math.max(1,Math.round(x/2)),x+1,x>1?x-1:x+2,x*3,x+5].filter(y=>y!==x&&y>0)))});
-    if(norm(v)!==norm(w)) set.add(v);
-  }
-  return [...set].slice(0,3);
-}
 function clip(p,s,e,max=240){
   if(p.length<=max) return [0,p.length];
   let a=Math.max(0,s-Math.floor((max-(e-s))/2)),b=Math.min(p.length,a+max);a=Math.max(0,b-max);return [a,b];
@@ -659,19 +642,84 @@ const lab=a=>KN[a.id[0]]+a.no;
 const short=(s,n=60)=>{if(s.length<=n)return s;const c=s.slice(0,n),i=c.lastIndexOf(' ');return (i>n*.6?c.slice(0,i):c)+' …'};
 const strip=t=>t.replace(/^(?:[①-⑳]\s*|\d+(?:의\d+)?\.\s*|[가-하](?:의\d+)?\.\s*)/,'');
 
+/* 헷갈리는 단어 바꾸기: 뜻이 가까운 짝끼리만 바꾼다 */
+const CONF={
+  '직장가입자':['지역가입자'],'지역가입자':['직장가입자'],'피부양자':['세대원'],'세대주':['세대원'],'사용자':['근로자'],'근로자':['사용자'],'공무원':['교직원'],'교직원':['공무원'],
+  '직계존속':['직계비속'],'직계비속':['직계존속'],
+  '임명':['위촉'],'위촉':['임명'],'해임':['해촉'],'해촉':['해임'],'추천':['제청'],'제청':['추천'],'승인':['허가'],'허가':['승인'],
+  '보고':['통보'],'통보':['보고'],'통지':['고지'],'고지':['통지'],'공고':['고시'],'고시':['공고'],'공표':['공고'],
+  '심의ㆍ의결':['심의','자문'],'의결':['심의','자문'],'자문':['심의'],'신청':['청구'],'청구':['신청'],
+  '전날':['다음 날'],'다음 날':['전날'],'다음 달':['전달'],'전년도':['전전년도'],'전전년도':['전년도'],'매월':['매년'],'매년':['매월'],'연간':['월간'],
+  '비상임이사':['상임이사'],'상임이사':['비상임이사'],'부위원장':['위원장'],'위원장':['부위원장'],
+  '징수':['부과'],'부과':['징수'],'면제':['경감'],'경감':['면제'],'감액':['증액'],'가산':['감액'],'취득':['상실'],'상실':['취득'],
+  '고의':['과실'],'중대한':['경미한'],'경미한':['중대한'],'보수월액':['소득월액'],'소득월액':['보수월액'],
+  '휴업':['폐업'],'폐업':['휴업'],'정지':['취소'],'취소':['정지'],'이의신청':['심판청구'],'심판청구':['이의신청'],'체납':['납부'],'입원':['외래'],'외래':['입원'],
+  '전부':['일부'],'일부':['전부'],'과반수':['3분의 2 이상'],'재적위원':['출석위원'],'출석위원':['재적위원'],'재적이사':['출석이사'],'출석이사':['재적이사'],
+  '재정운영위원회':['심의위원회'],'심의위원회':['재정운영위원회'],'국내':['국외'],'국외':['국내'],'비상근':['상근'],'모든':['일부'],'이전':['이후'],'이후':['이전'],
+  '국가':['지방자치단체'],'지방자치단체':['국가']};
+const CRX=new RegExp('(?:'+Object.keys(CONF).sort((x,y)=>y.length-x.length).join('|')+')(?=[^가-힣]|$|(?:이|가|은|는|을|를|의|에|과|와|로|으로|도|만|부터|까지|한|하|할|된|되|될|받|인|별|보험료))','g');
+// 문장 끝과 부정 표현: [찾을 꼴, 바꿀 말]
+const FORM=[[/하여야 (?=한다|하며|하고)/g,null],[/(?:하여야|해야) 한다/g,'할 수 있다'],[/할 수 있다/g,'하여야 한다'],[/할 수 없다/g,'할 수 있다'],
+  [/제외한다/g,'포함한다'],[/포함한다/g,'제외한다'],[/제외하고/g,'포함하고'],[/포함하여/g,'제외하여'],[/제외한 /g,'포함한 '],[/포함한 /g,'제외한 '],
+  [/하지 아니하는 /g,'하는 '],[/받지 아니하는 /g,'받는 '],[/되지 아니하는 /g,'되는 '],[/하지 아니한 /g,'한 '],[/받지 아니한 /g,'받은 '],[/되지 아니한 /g,'된 '],[/하지 아니하고 /g,'하고 '],
+  [/받는 사람/g,'받지 아니하는 사람'],[/받은 사람/g,'받지 아니한 사람']].filter(x=>x[1]);
+const LIM_TO={'이상':['초과','이하'],'이하':['미만','이상'],'초과':['이상','미만'],'미만':['이하','이상'],'이내':['이상','초과']};
+// 숫자는 단위가 같은 값 가운데 가장 가까운 것으로 바꾼다
+function nearNums(w){
+  const val=s=>(s.match(/\d[\d,]*(?:\.\d+)?/g)||[]).map(x=>+x.replace(/,/g,'')),v0=val(w);
+  const far=s=>val(s).reduce((x,v,i)=>x+Math.abs(Math.log((v+.5)/(v0[i]+.5))),0);
+  const set=new Set([...(pool()[norm(w).replace(/\d[\d,]*(?:\.\d+)?/g,'#')]||[])].filter(x=>norm(x)!==norm(w)&&far(x)<1.4));
+  if(set.size<3&&!/월/.test(w.replace(/개월/g,''))) {
+    // 60시간 → 59시간처럼 어색한 값 대신 끝자리를 맞춘다
+    const z=v0[v0.length-1],d=z>=20&&z%10===0?10:z>=15&&z%5===0?5:1;
+    for(const f of [x=>x+d,x=>x>d?x-d:x+2*d,x=>x*2,x=>x+3*d]){
+    if(set.size>=4) break;let i=0;const last=v0.length-1;
+    set.add(w.replace(/\d[\d,]*(?:\.\d+)?/g,n=>i++===last?(/,/.test(n)?f(+n.replace(/,/g,'')).toLocaleString('en-US'):String(f(+n))):n));
+    }
+  }
+  return [...set].filter(x=>norm(x)!==norm(w)).sort((x,y)=>far(x)-far(y)).slice(0,4);
+}
+function distract(t,k,p){
+  const w=t.w.replace(/\s+/g,' '),bef=p.slice(0,t.s),aft=p.slice(t.s+t.w.length),law='LDR'.includes(k);let ds=[];
+  if(t.c==='num') ds=nearNums(w);
+  else if(t.c==='lim') ds=LIM_TO[w]||[];
+  else if(t.c==='deleg'){
+    if(/령$/.test(w)) ds=law?['대통령령','보건복지부령']:['대통령령','보건복지부령','정관'];
+    else if(w==='정관'&&/^(?:으로|에서) 정/.test(aft)) ds=law?['대통령령','보건복지부령']:['규정','규칙'];
+    else if(w==='이사회') ds=['재정운영위원회'];
+  }else if(w==='이사장'&&/(?:공단|심사평가원)의 $/.test(bef)) ds=['상임이사'];
+  else if(!/^의 (?:이사장|원장)/.test(aft)) ds=w==='이사장'?['보건복지부장관','상임이사']:law?['보건복지부장관','공단','심사평가원']:['보건복지부장관','공단','이사장'];
+  // 바로 옆에 이미 나온 말로 바꾸면 티가 나므로 뺀다
+  const nb=bef.slice(-14)+'|'+aft.slice(0,14);
+  return shuffle(ds.filter(y=>norm(y)!==norm(w)&&(t.c==='num'||t.c==='lim'||!nb.includes(y)))).slice(0,3);
+}
+// 문단에서 바꿀 수 있는 자리 모두: {c,s,w,to:[…]}
+const candMemo=new Map();
+function cands(p,k){
+  const key=k+p;if(candMemo.has(key)) return candMemo.get(key);
+  // 법령 이름과 정의된 말(「 」, “ ”)은 건드리지 않는다
+  const off=[];for(const m of p.matchAll(/「[^」]*」|“[^”]*”/g)) off.push([m.index,m.index+m[0].length]);
+  const raw=[];
+  for(const [rx,to] of FORM) for(const m of p.matchAll(rx)){const sp=/ $/.test(m[0]);raw.push({c:'form',s:m.index,w:m[0].trimEnd(),to:[sp?to.trimEnd():to]})}
+  for(const t of terms(p)){const to=distract(t,k,p);if(to.length)raw.push({...t,to})}
+  for(const m of p.matchAll(CRX)){
+    if(/[가-힣ㆍ]/.test(p[m.index-1]||'')||p[m.index+m[0].length]==='ㆍ') continue;
+    const nb=p.slice(Math.max(0,m.index-14),m.index)+'|'+p.slice(m.index+m[0].length,m.index+m[0].length+14);
+    const to=CONF[m[0]].filter(y=>!nb.includes(y));if(to.length)raw.push({c:'conf',s:m.index,w:m[0],to});
+  }
+  const out=[];
+  for(const t of raw){const e=t.s+t.w.length;
+    if(off.some(([x,y])=>t.s<y&&e>x)||out.some(o=>t.s<o.s+o.w.length&&e>o.s)) continue;out.push(t)}
+  out.sort((x,y)=>x.s-y.s);candMemo.set(key,out);return out;
+}
+const swap=(p,t,y)=>p.slice(0,t.s)+y+josa(y,p.slice(t.s+t.w.length));
+
 /* 유형별 문제 만들기: a=조문, ps=현행 문단 */
 function mkBlank(a,ps){
-  const c=ps.flatMap((x,pi)=>terms(x.t).map(t=>({t,pi})));if(!c.length) return null;
-  const {t,pi}=pick(c),p=ps[pi].t,ds=distract(t,a.id[0]);if(ds.length<2) return null;
+  const c=ps.flatMap((x,pi)=>cands(x.t,a.id[0]).filter(t=>t.to.length>=2).map(t=>({t,pi})));if(!c.length) return null;
+  const {t,pi}=pick(c),p=ps[pi].t,ds=t.to;
   const [x,y]=clip(p,t.s,t.s+t.w.length),w=t.w.replace(/\s+/g,' '),o=shuffle([w,...ds]);
   return {k:'mc',tag:'빈칸 고르기',id:'b'+pi+'.'+t.s,q:'빈칸에 들어갈 말은?',quote:{pre:(x?'… ':'')+p.slice(x,t.s),post:p.slice(t.s+t.w.length,y)+(y<p.length?' …':'')},o,a:o.indexOf(w),src:p,hl:[t.w]};
-}
-function mkOX(a,ps){
-  const c=ps.flatMap((x,pi)=>terms(x.t).filter(t=>t.c!=='lim').map(t=>({t,pi})));if(!c.length) return null;
-  const {t,pi}=pick(c),p=ps[pi].t,truth=Math.random()<.5;let w=t.w;
-  if(!truth){const ds=distract(t,a.id[0]);if(!ds.length)return null;w=ds[0]}
-  const [x,y]=clip(p,t.s,t.s+t.w.length,220);
-  return {k:'ox',tag:'OX',id:'o'+pi+'.'+t.s,q:'다음 내용이 맞으면 O, 틀리면 X',quote:{txt:(x?'… ':'')+p.slice(x,t.s),mark:w,after:p.slice(t.s+t.w.length,y)+(y<p.length?' …':'')},a:truth,src:p,hl:[t.w]};
 }
 function words(p){
   // 빈칸으로 낼 만한 낱말(조사를 떼고 2글자 이상)
@@ -696,122 +744,58 @@ function mkCloze(a,ps){
   parts.push(p.slice(last,y));if(x)parts[0]='… '+parts[0];if(y<p.length)parts[parts.length-1]+=' …';
   return {k:'cz',tag:'빈칸 확인',id:'c'+pi+'.'+ch.map(t=>t.s).join('-'),q:'빈칸을 떠올린 뒤 눌러서 확인하세요',parts,src:p,hl:ch.map(t=>t.w)};
 }
-// 각 호 예제 맞히기: 이 조의 호 목록에 있는 것 / 없는 것
-let ITEMS=null;
-function items(){
-  if(ITEMS) return ITEMS;ITEMS={};
-  for(const id in A){const k=id[0];for(const x of cur(A[id])) if(x.l===2){const s=strip(x.t);if(s.length>=4)(ITEMS[k]||(ITEMS[k]=[])).push({id,s})}}
-  return ITEMS;
-}
 function groups(ps){
   // 같은 항(또는 본문) 아래 이어지는 호 묶음
-  const gs=[];let head=null,cur=null;
+  const gs=[];let head=null,g=null;
   for(const x of ps){
-    if(x.l<2){head=x;cur=null;continue}
-    if(x.l===2){if(!cur){cur={head:head||ps[0],its:[]};gs.push(cur)}const s=strip(x.t);if(s.length>=2)cur.its.push(s)}
+    if(x.l<2){head=x;g=null;continue}
+    if(x.l===2){if(!g){g={head:head||ps[0],its:[]};gs.push(g)}const s=strip(x.t);if(s.length>=2)g.its.push(s)}
   }
   return gs.filter(g=>g.its.length>=3);
 }
-function mkItems(a,ps){
-  const gs=groups(ps);if(!gs.length) return null;
-  const g=pick(gs),own=g.its,ownN=new Set(ps.filter(x=>x.l===2).map(x=>norm(strip(x.t))));
-  const avg=own.reduce((x,s)=>x+Math.min(s.length,60),0)/own.length;
-  const other=shuffle((items()[a.id[0]]||[]).filter(x=>x.id!==a.id&&!ownN.has(norm(x.s))&&Math.abs(Math.min(x.s.length,60)-avg)<avg*.8+6));
-  const head=g.head.t,hq={txt:short(strip(head),160)};
-  if(Math.random()<.6||own.length<4){
-    if(!other.length) return null;
-    const right=other[0].s,o=shuffle([...shuffle(own.slice()).slice(0,3).map(s=>short(s)),short(right)]);
-    return {k:'mc',tag:'예제 맞히기',id:'i0.'+norm(right).slice(0,12),q:'다음 조문의 각 호에 해당하지 않는 것은?',quote:hq,o,a:o.indexOf(short(right)),src:head,hl:[],note:'오답 보기는 '+lab(A[other[0].id])+'에서 가져왔어요.',list:own};
-  }
-  if(other.length<3) return null;
-  const right=pick(own),o=shuffle([short(right),...other.slice(0,3).map(x=>short(x.s))]);
-  return {k:'mc',tag:'예제 맞히기',id:'i1.'+norm(right).slice(0,12),q:'다음 조문의 각 호에 해당하는 것은?',quote:hq,o,a:o.indexOf(short(right)),src:head,hl:[],list:own};
-}
-// 몇 항인지 맞히기
-function mkHang(a,ps){
-  const hs=ps.filter(x=>x.l===1&&HANG.includes(x.t[0]));if(hs.length<2) return null;
-  const h=pick(hs),body=strip(h.t);if(body.length<15) return null;
-  const nums=hs.map(x=>x.t[0]);let o=nums.length<=4?nums.slice():[h.t[0],...shuffle(nums.filter(n=>n!==h.t[0])).slice(0,3)];
-  o=o.sort((x,y)=>HANG.indexOf(x)-HANG.indexOf(y)).map(n=>'제'+(HANG.indexOf(n)+1)+'항');
-  return {k:'mc',tag:'몇 항?',id:'h'+h.t[0],q:'다음은 '+lab(a)+'의 몇 항일까요?',quote:{txt:short(body,240)},o,a:o.indexOf('제'+(HANG.indexOf(h.t[0])+1)+'항'),src:h.t,hl:[]};
-}
-// 조문 제목 맞히기(가까운 조문 제목을 오답으로)
-let ORD=null;
-function mkTitle(a,ps){
-  if(!ORD){ORD={};for(const id in A)(ORD[id[0]]||(ORD[id[0]]=[])).push(A[id])}
-  const arr=ORD[a.id[0]]||[],i=arr.indexOf(a);if(!a.title) return null;
-  const near=shuffle(arr.filter((b,j)=>Math.abs(j-i)<=12&&b.title&&b.title!==a.title&&b.title!=='삭제'));
-  const ts=[...new Set(near.map(b=>b.title))].slice(0,3);if(ts.length<3) return null;
-  const o=shuffle([a.title,...ts]);
-  return {k:'mc',tag:'제목 맞히기',id:'t',q:lab(a)+'의 조문 제목은?',quote:ps[0]?{txt:short(strip(ps[0].t),160)}:null,o,a:o.indexOf(a.title),src:ps[0]?ps[0].t:'',hl:[]};
-}
-/* ---- 박스형(연습문제식) 문제 ---- */
+/* ---- 박스형(연습문제식) 문제: 지문은 모두 이 조문에서만 가져온다 ---- */
 const GA='가나다라마바사아자차'.split(''),CIR='㉠㉡㉢㉣㉤㉥㉦㉧'.split('');
 const tl=a=>lab(a)+(a.title?'('+a.title+')':'');
-// 조문에서 지문으로 쓸 문장들. 모자라면 관련 영·규칙, 이웃 조문에서 보탠다
-function stmts(a,need){
-  const out=[],seen=new Set();
-  const add=(b,tag)=>{for(const x of cur(b)){const t=strip(x.t);if(t.length<12||seen.has(t))continue;
-    const ts0=terms(t);if(x.l>=2&&(t.length<20||!ts0.length))continue;if(/다음 각 [호목]/.test(t)&&!ts0.length&&t.length<70)continue;seen.add(t);out.push({t,tag,id:b.id,ts:terms(t)})}};
-  add(a,'');
-  if(out.length<need){
-    const k=a.id[0];let rel=[];
-    if(k==='L') rel=[...(kids[a.id]?.D||[]),...(kids[a.id]?.R||[])];
-    else if(k==='D'||k==='R'){const h=(k==='D'?D.dpar:D.rpar)[a.id];if(h&&A[h])rel=[A[h],...(kids[h]?.D||[]),...(kids[h]?.R||[])].filter(b=>b!==a)}
-    for(const b of rel){if(out.length>=need+2)break;add(b,tl(b))}
-  }
-  if(out.length<need){
-    if(!ORD){ORD={};for(const id in A)(ORD[id[0]]||(ORD[id[0]]=[])).push(A[id])}
-    const arr=ORD[a.id[0]]||[],i=arr.indexOf(a);
-    for(const d of [1,-1,2,-2,3,-3]){const b=arr[i+d];if(!b)continue;if(out.length>=need+2)break;add(b,tl(b))}
-  }
-  return out;
-}
-// 문장의 용어 하나를 그럴듯한 오답으로 바꾼다
-function alter(s,k){
-  const ts=shuffle(s.ts.slice());
-  for(const t of ts){const ds=distract(t,k).filter(y=>!(s.t.slice(t.s+t.w.length).startsWith('의 '+y)||s.t.slice(0,t.s).endsWith(y+'의 ')));if(!ds.length)continue;const y=pick(ds);
-    return {t:s.t.slice(0,t.s)+y+josa(y,s.t.slice(t.s+t.w.length)),s:t.s,from:t.w,to:y}}
-  return null;
-}
 // 괄호 뒤 조사를 '을(를)'처럼 바꿔 답을 흘리지 않게
 function pj(rest){
   const m=rest.match(/^(으로|로|이|가|은|는|을|를|과|와)(?![가-힣])|^(으로|로)(?=[서써])/);
   if(!m) return rest;const w=m[0],map={'으로':'(으)로','로':'(으)로','이':'이(가)','가':'이(가)','은':'은(는)','는':'은(는)','을':'을(를)','를':'을(를)','과':'과(와)','와':'과(와)'};
   return map[w]+rest.slice(w.length);
 }
-function fit(t,s,len,max=170){const [x,y]=clip(t,s,s+len,max);return [x,y,(x?'… ':'')+t.slice(x,y)+(y<t.length?' …':'')]}
-// 문장들(일부는 바뀜)을 박스로 만든다
-function boxSet(a,n,kmin,kmax){
-  const ss=stmts(a,n);if(ss.length<n) return null;
-  const alt=ss.filter(s=>s.ts.length);if(!alt.length) return null;
-  // 이 조문 문장을 먼저 쓴다
-  const own=ss.filter(s=>!s.tag),oth=ss.filter(s=>s.tag);
-  let pickd=shuffle(own.slice()).slice(0,n);if(pickd.length<n) pickd=pickd.concat(shuffle(oth.slice()).slice(0,n-pickd.length));
-  const can=pickd.filter(s=>s.ts.length);if(!can.length) return null;
-  const k=Math.max(kmin,Math.min(can.length,kmin+rnd(kmax-kmin+1)));if(can.length<kmin) return null;
-  const wrong=new Set(shuffle(can.slice()).slice(0,k));
-  const order=ss.map(s=>s);pickd.sort((x,y)=>order.indexOf(x)-order.indexOf(y));
-  const items=pickd.map((s,i)=>{
-    if(wrong.has(s)){const r=alter(s,a.id[0]);if(r){const [x,y,txt]=fit(r.t,r.s,r.to.length);return {s,bad:true,r,show:(s.tag?'['+s.tag+'] ':'')+txt}}}
-    return {s,bad:false,show:(s.tag?'['+s.tag+'] ':'')+short(s.t,170)};
+function fit(t,s,len,max=230){const [x,y]=clip(t,s,s+len,max);return (x?'… ':'')+t.slice(x,y)+(y<t.length?' …':'')}
+// 문장에서 단어 하나만 바꾼다. 바꾼 결과가 이 조문의 다른 내용과 같아지면(=맞는 말이 되면) 버린다
+function alter(t,k,own){
+  for(const c of shuffle(cands(t,k).slice())) for(const y of shuffle(c.to.slice())){
+    const r=swap(t,c,y);if(own.some(o=>o.includes(norm(r)))) continue;
+    return {t:r,s:c.s,from:c.w,to:y};
+  }
+  return null;
+}
+const ownText=a=>cur(a).map(x=>norm(strip(x.t)));
+// 문장 목록에서 n개를 골라 1~3개를 살짝 바꾼다
+function boxSet(a,list,n){
+  const k=a.id[0],own=ownText(a),idx=shuffle(list.map((_,i)=>i)).slice(0,n).sort((x,y)=>x-y);
+  if(idx.length<3) return null;
+  const want=1+rnd(Math.min(3,idx.length)),alt={};let got=0;
+  for(const i of shuffle(idx.slice())){if(got>=want)break;const r=alter(list[i],k,own);if(r){alt[i]=r;got++}}
+  if(!got) return null;
+  return idx.map(i=>{
+    const r=alt[i];if(r) return {bad:true,r,show:fit(r.t,r.s,r.to.length)};
+    // 맞는 지문도 같은 방식으로 잘라야 '…' 모양으로 답이 드러나지 않는다
+    const c=cands(list[i],k),p=c.length?pick(c):{s:0,w:''};return {bad:false,show:fit(list[i],p.s,p.w.length)};
   });
-  return items;
+}
+function stmts(a){
+  const out=[];for(const x of cur(a)){const t=strip(x.t);
+    if(t.length<8||out.includes(t)||x.l>=2&&!cands(t,a.id[0]).length||/다음 각 [호목]/.test(t)&&t.length<40) continue;out.push(t)}
+  return out;
 }
 function boxHtml(items,labs){return items.map((it,i)=>'<div class="qz-bi"><b>'+labs[i]+'.</b> '+esc(it.show)+'</div>').join('')}
 function expHtml(items,labs){
   return items.map((it,i)=>'<div class="qz-ei"><b class="'+(it.bad?'x':'o')+'">'+labs[i]+' '+(it.bad?'✕':'○')+'</b> '+
-    (it.bad?'<s>'+esc(it.r.to)+'</s> → <mark>'+esc(it.r.from)+'</mark>':'맞는 내용')+(it.s.tag?' <small>'+esc(it.s.tag)+'</small>':'')+'</div>').join('');
+    (it.bad?'<s>'+esc(it.r.to)+'</s> → <mark>'+esc(it.r.from)+'</mark>':'맞는 내용')+'</div>').join('');
 }
-function countOpts(ans,n){let lo=Math.max(0,Math.min(ans-rnd(4),n-3));if(lo>ans)lo=ans;if(lo+3<ans)lo=ans-3;return [lo,lo+1,lo+2,lo+3].map(x=>x+'개')}
-// 1) 틀린(맞는) 것은 몇 개인가?
-function mkCount(a){
-  const n=4+rnd(2),items=boxSet(a,n,1,3);if(!items) return null;
-  const bad=items.filter(x=>x.bad).length,askRight=Math.random()<.4,ans=askRight?items.length-bad:bad;
-  const o=countOpts(ans,items.length),labs=GA.slice(0,items.length);
-  return {k:'mc',tag:'몇 개',id:'n'+items.map(x=>x.show.slice(0,8)).join('|'),q:tl(a)+' 관련 설명 중 '+(askRight?'맞는':'틀린')+' 것은 몇 개인가?',box:boxHtml(items,labs),o,a:o.indexOf(ans+'개'),exp:expHtml(items,labs)};
-}
-// 2) 틀린(옳은) 것을 모두 고르면?
+function countOpts(ans,n){const lo=Math.max(0,Math.max(ans-3,Math.min(ans-rnd(4),n-3)));return [lo,lo+1,lo+2,lo+3].map(x=>x+'개')}
 function combos(labs,right){
   const key=x=>x.join(', '),set=new Set([key(right)]),out=[key(right)];let g=0;
   while(out.length<4&&g++<200){
@@ -821,128 +805,84 @@ function combos(labs,right){
   }
   return out.length===4?out:null;
 }
-function mkAll(a){
-  const n=4+rnd(2),items=boxSet(a,n,1,3);if(!items) return null;
-  const sym=Math.random()<.5?CIR:GA,labs=sym.slice(0,items.length),askRight=Math.random()<.4;
+const bid=items=>items.map(x=>x.show.slice(0,8)+(x.bad?x.r.to:'')).join('|');
+function askCount(a,items,q,tag,head){
+  const bad=items.filter(x=>x.bad).length,askRight=Math.random()<.4,ans=askRight?items.length-bad:bad;
+  const o=countOpts(ans,items.length),labs=GA.slice(0,items.length);
+  return {k:'mc',tag,id:'n'+bid(items),q:q+' '+(askRight?'맞는':'틀린')+' 것은 몇 개인가?',box:head+boxHtml(items,labs),o,a:o.indexOf(ans+'개'),exp:expHtml(items,labs)};
+}
+function askAll(a,items,q,tag,head){
+  const labs=(Math.random()<.5?CIR:GA).slice(0,items.length),askRight=Math.random()<.4;
   const right=labs.filter((l,i)=>items[i].bad!==askRight);if(!right.length||right.length===labs.length) return null;
-  const cs=combos(labs,right);if(!cs) return null;
-  const o=shuffle(cs.slice());
-  return {k:'mc',tag:'모두 고르기',id:'a'+items.map(x=>x.show.slice(0,8)).join('|'),q:'다음 설명 중 '+(askRight?'옳은':'틀린')+' 것끼리 묶은 것은?',box:boxHtml(items,labs),o,a:o.indexOf(right.join(', ')),exp:expHtml(items,labs)};
+  const cs=combos(labs,right);if(!cs) return null;const o=shuffle(cs.slice());
+  return {k:'mc',tag,id:'a'+bid(items),q:q+' '+(askRight?'옳은':'틀린')+' 것끼리 묶은 것은?',box:head+boxHtml(items,labs),o,a:o.indexOf(right.join(', ')),exp:expHtml(items,labs)};
 }
-// 3) 밑줄 친 부분(㉠㉡…) 중 틀린 것
-function mkUnder(a){
-  const ps=cur(a);
-  // 용어가 있는 문단을 앞에서부터 모아 표시(최대 3문단, 600자)
-  const cand=ps.map((x,pi)=>({x,pi,ts:terms(x.t)})).filter(c=>c.ts.length&&(c.x.l<=1||c.x.t.length>=25));if(!cand.length) return null;
-  let st0=rnd(cand.length),use=[],len=0;
-  for(let i=st0;i<cand.length&&use.length<3;i++){if(len+cand[i].x.t.length>600&&use.length)break;use.push(cand[i]);len+=cand[i].x.t.length}
-  let marks=[];use.forEach((c,ui)=>c.ts.forEach(t=>marks.push({ui,t})));
-  if(marks.length<3) return null;
-  marks=shuffle(marks).slice(0,Math.min(5,marks.length)).sort((p,q)=>p.ui-q.ui||p.t.s-q.t.s);
-  const single=marks.length>=4&&Math.random()<.5;if(single) marks=marks.slice(0,4);
-  const kk=single?1:1+rnd(Math.min(3,marks.length-1));
-  const bad=new Set(shuffle(marks.map((m,i)=>i)).slice(0,kk));
-  const sub=marks.map((m,i)=>{if(!bad.has(i))return null;const tt=use[m.ui].x.t;const ds=distract(m.t,a.id[0]).filter(y=>!(tt.slice(m.t.s+m.t.w.length).startsWith('의 '+y)||tt.slice(0,m.t.s).endsWith(y+'의 ')));return ds.length?pick(ds):null});
-  if([...bad].some(i=>!sub[i])) return null;
-  const html=use.map((c,ui)=>{
-    let h='',last=0;const t=c.x.t;
-    marks.forEach((m,i)=>{if(m.ui!==ui)return;const prev=marks.slice(0,i).filter(q=>q.ui===ui).pop();h+=esc(prev&&bad.has(marks.indexOf(prev))?josa(sub[marks.indexOf(prev)],t.slice(last,m.t.s)):t.slice(last,m.t.s))+'<u class="qz-u">'+CIR[i]+(bad.has(i)?esc(sub[i]):esc(m.t.w))+'</u>';last=m.t.s+m.t.w.length});
-    const lm=marks.filter(q=>q.ui===ui).pop(),li=marks.indexOf(lm);
-    return '<div class="qz-bi">'+h+esc(lm&&bad.has(li)?josa(sub[li],t.slice(last)):t.slice(last))+'</div>';
-  }).join('');
-  const exp=marks.map((m,i)=>'<div class="qz-ei"><b class="'+(bad.has(i)?'x':'o')+'">'+CIR[i]+' '+(bad.has(i)?'✕':'○')+'</b> '+(bad.has(i)?'<s>'+esc(sub[i])+'</s> → <mark>'+esc(m.t.w)+'</mark>':esc(m.t.w))+'</div>').join('');
-  if(single){const o=marks.map((m,i)=>CIR[i]),ai=[...bad][0];
-    return {k:'mc',tag:'밑줄 친 부분',id:'u'+marks.map(m=>m.ui+'.'+m.t.s).join('-'),q:tl(a)+'에 대한 설명 중 밑줄 친 부분이 틀린 것은?',box:html,o,a:ai,exp}}
-  const o=countOpts(kk,marks.length);
-  return {k:'mc',tag:'밑줄 친 부분',id:'u'+marks.map(m=>m.ui+'.'+m.t.s).join('-'),q:tl(a)+'에 대한 설명 중 밑줄 친 부분이 틀린 것은 몇 개인가?',box:html,o,a:o.indexOf(kk+'개'),exp};
+// 1) 틀린(맞는) 것은 몇 개인가?
+function mkCount(a){const items=boxSet(a,stmts(a),4+rnd(2));return items&&askCount(a,items,tl(a)+' 관련 설명 중','몇 개','')}
+// 2) 틀린(옳은) 것끼리 묶은 것은?
+function mkAll(a){const items=boxSet(a,stmts(a),4+rnd(2));return items&&askAll(a,items,'다음 설명 중','모두 고르기','')}
+// 3) 각 호: 이 조문의 호에서 단어만 살짝 바꾼다
+function mkItemsBox(a){
+  const gs=groups(cur(a));if(!gs.length) return null;
+  const g=pick(gs),items=boxSet(a,g.its,4+rnd(2));if(!items) return null;
+  const head='<div class="qz-bh">'+esc(short(strip(g.head.t),200))+'</div>',q=tl(a)+'의 각 호 내용 중';
+  return Math.random()<.5?askCount(a,items,q,'각 호',head):askAll(a,items,q,'각 호',head);
 }
-// 4) 괄호 안에 들어갈 말을 순서대로
-function mkOrder(a){
-  const ps=cur(a),gs=groups(ps);
-  let lines,blanks=[],alt;
-  const shortIt=(items()[a.id[0]]||[]).filter(x=>x.id!==a.id&&x.s.length<=14).map(x=>x.s);
-  const gs2=gs.filter(g=>g.its.filter(s=>s.length<=14).length>=2);
-  if(gs2.length&&Math.random()<.5){
-    // 짧은 각 호 항목 자체를 괄호로(연습문제 43번처럼)
-    const g=pick(gs2),hs=ps.filter(x=>x.l===2&&g.its.includes(strip(x.t)));
-    lines=[g.head.t,...hs.map(x=>x.t)].slice(0,9);
-    lines.forEach((t,li)=>{if(!li)return;const b=strip(t);if(b.length<=14)blanks.push({li,t:{c:'item',s:t.length-b.length,w:b}})});
-    alt=b=>{const c=shortIt.filter(x=>norm(x)!==norm(b.t.w));return c.length?pick(c):null};
-  }else{
-    const c=ps.map((x,pi)=>({pi,ts:terms(x.t).filter(t=>!(t.c==='deleg'&&/고시/.test(t.w)))})).filter(c=>c.ts.length&&(ps[c.pi].l<=1||ps[c.pi].t.length>=25));if(!c.length) return null;
-    // 한 문단에 2개 이상, 모자라면 다음 문단까지
-    const st0=pick(c.filter(x=>x.ts.length>=2).length?c.filter(x=>x.ts.length>=2):c),use=[st0];
-    if(st0.ts.length<2){const nx=c.find(x=>x.pi>st0.pi);if(nx)use.push(nx)}
-    lines=use.map(u=>ps[u.pi].t);use.forEach((u,li)=>u.ts.forEach(t=>blanks.push({li,t})));
-    alt=b=>{const ds=distract(b.t,a.id[0]);return ds.length?pick(ds):null};
+// 4) 같은 문장 네 개 중 조문과 일치하는 것
+function mkSame(a){
+  const k=a.id[0],own=ownText(a);
+  const src=[];for(const x of cur(a)) for(const s of strip(x.t).split(/(?<=다\.) /)) if(s.length>=15&&s.length<=200) src.push(s);
+  for(const s of shuffle(src).slice(0,6)){
+    const vs=[],seen=new Set([norm(s)]);
+    // 서로 다른 자리를 먼저 쓰고, 모자라면 같은 자리의 다른 말을 쓴다
+    const c=shuffle(cands(s,k).slice()),all=[...c.map(t=>[t,t.to[0]]),...c.flatMap(t=>t.to.slice(1).map(y=>[t,y]))];
+    for(const [t,y] of all){if(vs.length>=3)break;const r=swap(s,t,y),n=norm(r);if(seen.has(n)||own.some(o=>o.includes(n)))continue;seen.add(n);vs.push({r,t,y})}
+    if(vs.length<3) continue;
+    const rows=shuffle([{r:s},...vs]),o=rows.map(v=>v.r);
+    return {k:'mc',tag:'같은 문장 찾기',id:'s'+norm(s).slice(0,20),q:tl(a)+'의 내용과 일치하는 것은?',o,a:o.indexOf(s),
+      exp:rows.map((v,i)=>'<div class="qz-ei"><b class="'+(v.t?'x':'o')+'">'+(i+1)+'번 '+(v.t?'✕':'○')+'</b> '+(v.t?'<s>'+esc(v.y)+'</s> → <mark>'+esc(v.t.w)+'</mark>':'조문 그대로')+'</div>').join('')};
   }
-  blanks=shuffle(blanks).slice(0,4).sort((p,q)=>p.li-q.li||p.t.s-q.t.s);
+  return null;
+}
+// 5) 밑줄 친 부분(㉠㉡…) 중 틀린 것
+function mkUnder(a){
+  const k=a.id[0],own=ownText(a),cand=cur(a).map(x=>({t:x.t,ts:cands(x.t,k)})).filter(c=>c.ts.length);if(!cand.length) return null;
+  const st0=rnd(cand.length),use=[];let len=0;
+  for(let i=st0;i<cand.length&&use.length<4;i++){if(len+cand[i].t.length>600&&use.length)break;use.push(cand[i]);len+=cand[i].t.length}
+  let marks=use.flatMap((c,ui)=>c.ts.map(t=>({ui,t})));if(marks.length<3) return null;
+  const single=marks.length>=4&&Math.random()<.5;
+  marks=shuffle(marks).slice(0,single?4:5).sort((p,q)=>p.ui-q.ui||p.t.s-q.t.s);
+  const kk=single?1:1+rnd(Math.min(3,marks.length-1)),bad=new Set(shuffle(marks.map((m,i)=>i)).slice(0,kk));
+  const sub=marks.map((m,i)=>bad.has(i)?pick(m.t.to):null);
+  if([...bad].some(i=>own.some(o=>o.includes(norm(strip(swap(use[marks[i].ui].t,marks[i].t,sub[i]))))))) return null;
+  const html=use.map((c,ui)=>{
+    let h='',last=0,prev=null;
+    marks.forEach((m,i)=>{if(m.ui!==ui)return;const seg=c.t.slice(last,m.t.s);h+=esc(prev?josa(prev,seg):seg)+'<u class="qz-u">'+CIR[i]+esc(sub[i]||m.t.w)+'</u>';prev=sub[i];last=m.t.s+m.t.w.length});
+    const seg=c.t.slice(last);return '<div class="qz-bi">'+h+esc(prev?josa(prev,seg):seg)+'</div>';
+  }).join('');
+  const exp=marks.map((m,i)=>'<div class="qz-ei"><b class="'+(bad.has(i)?'x':'o')+'">'+CIR[i]+' '+(bad.has(i)?'✕':'○')+'</b> '+(bad.has(i)?'<s>'+esc(sub[i])+'</s> → ':'')+'<mark>'+esc(m.t.w)+'</mark></div>').join('');
+  const o=single?marks.map((m,i)=>CIR[i]):countOpts(kk,marks.length);
+  return {k:'mc',tag:'밑줄 친 부분',id:'u'+marks.map(m=>st0+m.ui+'.'+m.t.s).join('-'),q:tl(a)+'에 대한 설명 중 밑줄 친 부분이 틀린 것은'+(single?'?':' 몇 개인가?'),box:html,o,a:single?[...bad][0]:o.indexOf(kk+'개'),exp};
+}
+// 6) 괄호 안에 들어갈 말을 순서대로
+function mkOrder(a){
+  const k=a.id[0],c=cur(a).map(x=>({t:x.t,ts:cands(x.t,k)})).filter(x=>x.ts.length);if(!c.length) return null;
+  const i0=rnd(c.length),use=[c[i0]];if(c[i0].ts.length<3&&c[i0+1]) use.push(c[i0+1]);
+  const blanks=shuffle(use.flatMap((u,li)=>u.ts.map(t=>({li,t})))).slice(0,4).sort((p,q)=>p.li-q.li||p.t.s-q.t.s);
   if(blanks.length<2) return null;
-  const ans=blanks.map(b=>b.t.w.replace(/\s+/g,' '));
-  const key=x=>x.map((w,i)=>CIR[i]+' '+w).join('  '),set=new Set([key(ans)]),o=[key(ans)];let g=0;
-  while(o.length<4&&g++<80){const v=ans.slice();const nchg=1+rnd(Math.min(2,ans.length));for(const i of shuffle(ans.map((_,i)=>i)).slice(0,nchg)){const y=alt(blanks[i]);if(y)v[i]=y}
-    // 같은 답끼리 자리 바꾸기도 오답으로
-    if(Math.random()<.3&&v.length>=2){const p=rnd(v.length),q=(p+1)%v.length;[v[p],v[q]]=[v[q],v[p]]}
-    if(!set.has(key(v))){set.add(key(v));o.push(key(v))}}
-  if(o.length<4) return null;
-  const html=lines.map((t,li)=>{let h='',last=0,aft=false;blanks.forEach((b,i)=>{if(b.li!==li)return;const seg=t.slice(last,b.t.s);h+=esc(aft?pj(seg):seg)+'<span class="qz-par">( '+CIR[i]+' )</span>';last=b.t.s+b.t.w.length;aft=true});const tail=t.slice(last);return '<div class="qz-bi">'+h+esc(aft?pj(tail):tail)+'</div>'}).join('');
-  const oo=shuffle(o.slice());
-  return {k:'mc',tag:'괄호 순서',id:'r'+blanks.map(b=>b.li+'.'+b.t.s).join('-'),q:'괄호 안에 들어갈 말을 순서대로 맞게 짝지은 것은?',box:html,o:oo,a:oo.indexOf(key(ans)),
+  const ans=blanks.map(b=>b.t.w.replace(/\s+/g,' ')),key=x=>x.map((w,i)=>CIR[i]+' '+w).join('  '),set=new Set([key(ans)]);let g=0;
+  while(set.size<4&&g++<80){const v=ans.slice();for(const i of shuffle(ans.map((_,i)=>i)).slice(0,1+rnd(Math.min(2,ans.length)))) v[i]=pick(blanks[i].t.to);set.add(key(v))}
+  if(set.size<4) return null;
+  const html=use.map((u,li)=>{let h='',last=0,aft=false;blanks.forEach((b,i)=>{if(b.li!==li)return;const seg=u.t.slice(last,b.t.s);h+=esc(aft?pj(seg):seg)+'<span class="qz-par">( '+CIR[i]+' )</span>';last=b.t.s+b.t.w.length;aft=true});const tail=u.t.slice(last);return '<div class="qz-bi">'+h+esc(aft?pj(tail):tail)+'</div>'}).join('');
+  const o=shuffle([...set]);
+  return {k:'mc',tag:'괄호 순서',id:'r'+i0+blanks.map(b=>b.li+'.'+b.t.s).join('-'),q:'괄호 안에 들어갈 말을 순서대로 맞게 짝지은 것은?',box:html,o,a:o.indexOf(key(ans)),
     exp:'<div class="qz-ei">'+ans.map((w,i)=>CIR[i]+' <mark>'+esc(w)+'</mark>').join('  ')+'</div>'};
 }
-// 5) 각 호에 해당하는 것(아닌 것) 모두/몇 개
-function mkItemsBox(a){
-  const ps=cur(a),gs=groups(ps);if(!gs.length) return null;
-  const g=pick(gs),own=g.its,ownN=new Set(ps.filter(x=>x.l===2).map(x=>norm(strip(x.t))));
-  const avg=own.reduce((x,s)=>x+Math.min(s.length,60),0)/own.length;
-  const other=shuffle((items()[a.id[0]]||[]).filter(x=>x.id!==a.id&&!ownN.has(norm(x.s))&&Math.abs(Math.min(x.s.length,60)-avg)<avg*.8+6));
-  const n=Math.min(own.length+2,4+rnd(3)),nf=Math.max(1,Math.min(other.length,1+rnd(Math.min(3,n-2))));
-  const nt=Math.min(own.length,n-nf);if(nt<2||!other.length) return null;
-  const its=shuffle([...shuffle(own.slice()).slice(0,nt).map(s=>({s,ok:true})),...other.slice(0,nf).map(x=>({s:x.s,ok:false,from:x.id}))]);
-  const labs=GA.slice(0,its.length),head=short(strip(g.head.t),160);
-  const box='<div class="qz-bh">'+esc(head)+'</div>'+its.map((x,i)=>'<div class="qz-bi"><b>'+labs[i]+'.</b> '+esc(short(x.s,70))+'</div>').join('');
-  const exp=its.map((x,i)=>'<div class="qz-ei"><b class="'+(x.ok?'o':'x')+'">'+labs[i]+' '+(x.ok?'○ 해당':'✕ 아님')+'</b>'+(x.ok?'':' <small>'+esc(lab(A[x.from]))+'의 내용</small>')+'</div>').join('')+'<div class="qz-src">'+esc(head)+'<ul>'+own.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul></div>';
-  const askNot=Math.random()<.35;
-  if(Math.random()<.5){const ans=its.filter(x=>x.ok!==askNot).length,o=countOpts(ans,its.length);
-    return {k:'mc',tag:'각 호 해당',id:'e'+its.map(x=>x.s.slice(0,6)).join('|'),q:tl(a)+'의 각 호에 '+(askNot?'해당하지 않는':'해당하는')+' 것은 몇 개인가?',box,o,a:o.indexOf(ans+'개'),exp}}
-  const right=labs.filter((l,i)=>its[i].ok!==askNot);if(!right.length||right.length===labs.length) return null;
-  const cs=combos(labs,right);if(!cs) return null;const o=shuffle(cs.slice());
-  return {k:'mc',tag:'각 호 해당',id:'e'+its.map(x=>x.s.slice(0,6)).join('|'),q:tl(a)+'의 각 호에 '+(askNot?'해당하지 않는':'해당하는')+' 것을 모두 고르면?',box,o,a:o.indexOf(right.join(', ')),exp};
-}
-// 6) 괄호에 들어갈 말이 나머지와 다른 것은?
-let TIDX=null;
-function tidx(){
-  if(TIDX) return TIDX;TIDX={};
-  for(const id in A){const k=id[0];cur(A[id]).forEach((x,pi)=>{const t0=strip(x.t),off=x.t.length-t0.length;for(const t of terms(x.t)){if(t.c==='num'||t.c==='lim')continue;if(t.s<off||x.t[t.s-1]==='“')continue;
-    const w=norm(t.w);((TIDX[k]||(TIDX[k]={}))[w]||(TIDX[k][w]=[])).push({id,t0,s:t.s-off,w:t.w})}})}
-  return TIDX;
-}
-function mkDiff(a){
-  const k=a.id[0],ix=tidx()[k]||{};
-  const mine=[];cur(a).forEach(x=>{const t0=strip(x.t),off=x.t.length-t0.length;for(const t of terms(x.t)){if(t.c==='num'||t.c==='lim'||t.s<off||x.t[t.s-1]==='“')continue;mine.push({id:a.id,t0,s:t.s-off,w:t.w,c:t.c})}});
-  if(!mine.length) return null;
-  const m=pick(mine),W=norm(m.w);
-  const seenT=new Set([m.t0]);const same=shuffle((ix[W]||[]).filter(x=>x.id!==a.id)).filter(x=>!seenT.has(x.t0)&&seenT.add(x.t0));
-  const others=Object.keys(ix).filter(w=>w!==W&&(m.c==='deleg'?/대통령령|보건복지부령|고시|정관|이사회/.test(w):/보건복지부장관|공단|심사평가원|이사장/.test(w)));
-  if(!others.length||same.length<2) return null;
-  const odd=pick(ix[pick(others)].filter(x=>x.id!==a.id)||[]);if(!odd) return null;
-  const oddMine=Math.random()<.25;
-  let rows=oddMine?[m,...same.slice(0,3)]:[m,...same.slice(0,2),odd];
-  if(oddMine){ // 이 조문이 '다른 것'이 되도록: 같은 말 3개는 다른 단어 쪽에서
-    const W2=norm(odd.w),s2=shuffle((ix[W2]||[]).filter(x=>x.id!==a.id)).filter(x=>!seenT.has(x.t0)&&seenT.add(x.t0)).slice(0,3);if(s2.length<3) return null;rows=[m,...s2];
-  }
-  rows=shuffle(rows.slice());
-  const oddRow=oddMine?m:odd;
-  const html=rows.map((r,i)=>{const [x,y]=clip(r.t0,r.s,r.s+r.w.length,150);return '<div class="qz-bi"><b>'+GA[i]+'.</b> '+(x?'… ':'')+esc(r.t0.slice(x,r.s))+'<span class="qz-par">(　　　)</span>'+esc(pj(r.t0.slice(r.s+r.w.length,y)))+(y<r.t0.length?' …':'')+'</div>'}).join('');
-  const o=rows.map((r,i)=>GA[i]),ai=rows.indexOf(oddRow);
-  return {k:'mc',tag:'괄호 다른 것',id:'d'+rows.map(r=>r.id+r.s).join('|'),q:'괄호에 들어갈 말이 나머지와 다른 것은?',box:html,o,a:ai,
-    exp:rows.map((r,i)=>'<div class="qz-ei"><b class="'+(r===oddRow?'x':'o')+'">'+GA[i]+'</b> <mark>'+esc(r.w)+'</mark> <small>'+esc(tl(A[r.id]))+'</small></div>').join('')};
-}
-const MAKERS=[[mkCount,3],[mkAll,3],[mkUnder,3],[mkOrder,2],[mkItemsBox,2],[mkDiff,2],[mkCloze,1],[mkBlank,1]];
+const MAKERS=[[mkCount,3],[mkAll,3],[mkSame,3],[mkUnder,3],[mkItemsBox,3],[mkOrder,2],[mkCloze,.7],[mkBlank,.7]];
 function make(a,n){
   const ps=cur(a);if(!ps.length) return [];
   const out=[],seen=new Set(),used={};let g=0;
-  while(out.length<n&&g++<n*25){
+  while(out.length<n&&g++<n*40){
     // 같은 유형이 몰리지 않게, 많이 나온 유형은 가중치를 낮춘다
     const ws=MAKERS.map(([f,w])=>w/(1+2*(used[f.name]||0)));let r=Math.random()*ws.reduce((x,y)=>x+y,0),f=MAKERS[0][0];
     for(let i=0;i<ws.length;i++){r-=ws[i];if(r<0){f=MAKERS[i][0];break}}
