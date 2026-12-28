@@ -78,7 +78,7 @@ kbd{font:12px ui-monospace,monospace;border:1px solid var(--line);border-radius:
 </head>
 <body>
 <main>
-  <div class="card" id="warn" role="alert" hidden><b>이 화면에서는 힌트와 풀이 기록이 저장되지 않아요.</b> 브라우저가 저장을 막고 있어요. 시크릿 창이나 앱 안의 미리보기가 아닌 Chrome·Safari 창에서 <a href="https://emerkdh-wq.github.io/nhis-law-study/blank/" target="_blank" rel="noopener">이 주소</a>로 열어 주세요.</div>
+  <div class="card" id="warn" role="alert" hidden><b>이 화면에서는 힌트와 풀이 기록이 저장되지 않아요.</b> 브라우저가 저장을 막고 있어요. <span id="warnHow">시크릿 창이나 앱 안의 미리보기가 아닌 Chrome·Safari 창에서 <a href="https://emerkdh-wq.github.io/nhis-law-study/blank/" target="_blank" rel="noopener">이 주소</a>로 열어 주세요.</span></div>
   <section id="home">
     <h1>조문 빈칸 채우기</h1>
     <div class="sub">국민건강보험법 · 시행령 · 시행규칙, 2027. 1. 1. 시행 기준 (별표 제외)</div>
@@ -256,9 +256,10 @@ function drawMemos(){
 }
 function toggleMemo(){set.memo=!set.memo;LS.set('set',set);showMemo()}
 function memoInfo(t){
-  $('memoInfo').textContent=t||'힌트 '+Object.keys(memos()).length+'개. '+(location.protocol==='file:'?'내려받은 파일로 연 화면이라 웹 주소로 쓴 힌트나 조문 받아쓰기와는 이어지지 않아요.'
+  $('memoInfo').textContent=t||'힌트 '+Object.keys(memos()).length+'개. '+(location.protocol==='file:'?'이 컴퓨터의 이 브라우저에 저장돼요. 웹 주소에서 쓴 힌트와는 따로 저장되니, 옮기려면 그쪽에서 내보낸 파일을 여기서 가져오세요.'
     :'이 브라우저에 저장되고 조문 받아쓰기에서도 볼 수 있어요. 다른 기기로 옮기거나 백업할 때는 파일로 내보내세요.');
 }
+if(location.protocol==='file:') $('warnHow').textContent='이 파일을 컴퓨터에 저장한 뒤 Chrome이나 Edge의 일반 창에서 열어 주세요.';
 try{localStorage.setItem('nhis-blank:test','1');localStorage.removeItem('nhis-blank:test')}catch(e){$('warn').hidden=false}
 addEventListener('resize',fitAll);
 $('memoBtn').onclick=$('memoBtn2').onclick=toggleMemo;
