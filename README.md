@@ -37,7 +37,7 @@ GitHub Pages로 배포합니다 (Settings → Pages → Branch: main, / (root)).
 
 제1~9장을 골라 조문 전체를 보면서 빈칸을 채우는 페이지입니다. 빈칸 종류(숫자·기간, 위임, 주체, 핵심 용어 등)와 양을 고를 수 있고, 진도와 틀린 빈칸은 브라우저에만 저장됩니다. `data.json`이나 `tools/blank/app.html`을 고친 뒤에는 `python3 tools/blank/build.py`로 `blank/index.html`을 다시 만듭니다.
 
-조문마다 힌트·약어 메모를 쓸 수 있습니다(`Alt+M`으로 켜고 끄기). 메모는 localStorage `nhis-memo`에 `{조문id:{t:글, at:수정 시각}}`으로 저장하고, 같은 주소 아래의 받아쓰기 앱(nhis-law-dictation)과 함께 씁니다. 다른 기기로는 JSON 파일로 내보내고 가져옵니다.
+원문 문단(항·호·목)마다 힌트를 쓸 수 있습니다(`Alt+M`으로 켜고 끄기). 힌트는 localStorage `nhis-memo`에 `{열쇠:{t:글, at:수정 시각}}`으로 자동 저장하고, 같은 주소 아래의 받아쓰기 앱(nhis-law-dictation)과 함께 씁니다. 열쇠는 `L5#①.2.가` 꼴이고(`memoKeys` 함수), 예전 조 전체 메모는 `L5`입니다. 다른 기기로는 JSON 파일로 내보내고 가져옵니다.
 
 ## 위원회 비교표와 퀴즈 (`committee/`)
 
