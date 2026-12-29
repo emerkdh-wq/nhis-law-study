@@ -42,6 +42,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outlin
 .b{font:inherit;line-height:1.5;min-height:0;display:inline-block;max-width:100%;padding:2px 7px;border:0;border-bottom:2px solid var(--accent);border-radius:6px 6px 0 0;background:var(--soft);color:var(--ink);text-align:center;vertical-align:baseline}
 input.b:focus{outline:2px solid var(--accent);background:var(--card)}
 input.b.try{border-color:var(--bad);background:var(--badbg)}
+.b.nx{box-shadow:0 0 0 2px var(--accent)}
 .b.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok);font-weight:700}
 .b.late{border-color:var(--mid);background:var(--midbg);color:var(--mid);font-weight:700}
 .b.no{border-color:var(--bad);background:var(--badbg);color:var(--bad);font-weight:700}
@@ -73,7 +74,7 @@ input.b.try{border-color:var(--bad);background:var(--badbg)}
 .wl mark{background:var(--badbg);color:var(--bad);font-weight:700;border-radius:4px;padding:0 4px}
 kbd{font:12px ui-monospace,monospace;border:1px solid var(--line);border-radius:4px;padding:0 4px}
 @media(hover:none){.keys{display:none}}
-@media(max-width:480px){.foot button{padding:0 10px;font-size:15px}.card{padding:14px}}
+@media(max-width:480px){.foot{padding-left:8px;padding-right:8px}.foot .row{gap:5px}.foot button{padding:0 8px;font-size:14px}.card{padding:14px}}
 </style>
 </head>
 <body>
@@ -112,8 +113,8 @@ kbd{font:12px ui-monospace,monospace;border:1px solid var(--line);border-radius:
       <div id="msg" role="status"></div>
       <div class="row"><button class="chip" id="reroll">이 조문 빈칸 바꾸기</button><button class="chip" id="memoBtn">힌트 보기</button></div>
     </div>
-    <div class="sub keys"><kbd>Enter</kbd> 확인하고 다음 빈칸 · <kbd>Ctrl/⌘</kbd>+<kbd>Enter</kbd> 채점, 다음 조문 · <kbd>Alt</kbd>+<kbd>←</kbd><kbd>→</kbd> 조문 이동 · <kbd>Alt</kbd>+<kbd>H</kbd> 힌트 · <kbd>Alt</kbd>+<kbd>M</kbd> 내 힌트 켜고 끄기</div>
-    <div class="foot"><div class="row"><button id="prev">← 이전</button><button id="hint">힌트</button><span class="sp"></span><button id="grade">채점</button><button id="next">다음 →</button></div></div>
+    <div class="sub keys"><kbd>Space</kbd> 답 한 칸씩 보기, 다 보면 다음 조문 · <kbd>Enter</kbd> 확인하고 다음 빈칸 · <kbd>Ctrl/⌘</kbd>+<kbd>Enter</kbd> 채점, 다음 조문 · <kbd>Alt</kbd>+<kbd>←</kbd><kbd>→</kbd> 조문 이동 · <kbd>Alt</kbd>+<kbd>H</kbd> 힌트 · <kbd>Alt</kbd>+<kbd>M</kbd> 내 힌트 켜고 끄기</div>
+    <div class="foot"><div class="row"><button id="prev">← 이전</button><button id="hint">힌트</button><button id="one">한 칸 보기</button><span class="sp"></span><button id="grade">채점</button><button id="next">다음 →</button></div></div>
   </section>
 
   <section id="end" hidden>
@@ -362,9 +363,9 @@ function render(focus){
     B.forEach((b,i)=>{if(b.p!==pi)return;e.append(p.slice(last,b.s),blankEl(i));last=b.s+b.w.length});
     e.append(p.slice(last));return e;
   }));
-  $('hint').hidden=S.opt.mode==='tap';$('reroll').hidden=!!it.only;
+  $('hint').hidden=S.opt.mode==='tap';$('one').hidden=S.opt.mode!=='tap';$('reroll').hidden=!!it.only;
   $('grade').textContent=S.opt.mode==='tap'?'모두 보기':'채점';
-  $('msg').textContent=S.opt.mode==='tap'?'빈칸을 누르면 정답이 보여요. 몰랐던 것은 한 번 더 누르세요.':'';
+  $('msg').textContent=S.opt.mode==='tap'?'스페이스바나 ‘한 칸 보기’로 차례대로, 또는 빈칸을 눌러 정답을 봐요. 몰랐던 것은 한 번 더 누르세요.':'';
   drawMemos();status();save();scrollTo(0,0);
   if(focus&&S.opt.mode==='type'&&!it.done&&matchMedia('(hover:hover)').matches) focusBlank(0);
 }
@@ -383,7 +384,9 @@ function blankEl(i){
     e=el('input','b'+(r.t?' try':''));e.type='text';e.value=r.v||'';e.style.width=w+'em';
     e.autocomplete='off';e.spellcheck=false;e.setAttribute('autocapitalize','off');e.enterKeyHint='next';e.setAttribute('aria-label','빈칸 '+(i+1));
     if(r.h) e.placeholder=hintText(b.w,r.h);
-    e.oninput=()=>{R(i).v=e.value;e.classList.remove('try')};
+    e.oninput=()=>{
+      if(e.value&&!e.value.trim()){e.value='';reveal(i);return}   // 휴대폰 자판은 keydown으로 스페이스를 알려 주지 않는다
+      R(i).v=e.value;e.classList.remove('try')};
     e.onchange=save;e.onfocus=()=>{lastFocus=i};
     e.onkeydown=ev=>{
       if(ev.key!=='Enter'||ev.isComposing||ev.keyCode===229) return;   // 한글 조합 중 Enter는 무시
@@ -415,6 +418,18 @@ function check(i){
   swap(i);after();
   if(cur().done) $('next').focus(); else focusBlank(i+1);
 }
+/* 스페이스바: i번 빈칸의 답을 연다. 다 열려 있으면 다음 조문으로 간다.
+   직접 입력에서는 쓰지 않고 답을 본 것이라 틀린 빈칸이 되고, 눌러서 확인에서는 빈칸을 누른 것과 같다 */
+function reveal(i){
+  if(cur().done){go(S.i+1);return}
+  if(i==null||R(i).st) i=B.findIndex((b,k)=>!R(k).st);
+  const r=R(i),tap=S.opt.mode==='tap';
+  r.st=tap?'ok':'no';if(!tap){r.v='';$('msg').textContent=''}
+  swap(i);after();
+  const e=node(i),b=e.getBoundingClientRect();
+  if(b.top<10||b.bottom>innerHeight-90) e.scrollIntoView({block:'center'});
+  if(!tap){if(cur().done) $('next').focus({preventScroll:true});else focusBlank(i+1)}
+}
 function gradeAll(){
   if(cur().done) return;
   B.forEach((b,i)=>{
@@ -445,6 +460,9 @@ function status(){
   $('score').textContent=d?'맞음 '+B.filter((b,i)=>it.r[i].st==='ok').length+'/'+B.length:'남은 빈칸 '+left;
   $('grade').disabled=$('hint').disabled=d;
   $('grade').className=d?'':'pri';$('next').className=d?'pri':'';
+  $('one').disabled=d;
+  document.querySelectorAll('.b.nx').forEach(e=>e.classList.remove('nx'));
+  if(S.opt.mode==='tap'&&!d) node(B.findIndex((b,i)=>!it.r[i]||!it.r[i].st)).classList.add('nx');
   $('prev').disabled=S.i===0;$('next').textContent=S.i===S.q.length-1?'결과 보기':'다음 →';
 }
 function go(i){
@@ -458,12 +476,19 @@ function hint(){
   const r=R(i),e=node(i);r.h=Math.min((r.h||0)+1,B[i].w.length);r.v='';e.value='';e.placeholder=hintText(B[i].w,r.h);
   $('msg').textContent='힌트를 본 빈칸은 맞혀도 복습 목록에 남아요.';e.focus();save();
 }
-$('grade').onclick=gradeAll;$('hint').onclick=hint;
+$('grade').onclick=gradeAll;$('hint').onclick=hint;$('one').onclick=()=>reveal();
 $('prev').onclick=()=>go(S.i-1);$('next').onclick=()=>go(S.i+1);
-$('jump').onchange=e=>go(+e.target.value);
+$('jump').onchange=e=>{e.target.blur();go(+e.target.value)};
 $('quit').onclick=()=>{home();show('home')};
 $('reroll').onclick=()=>{const it=cur();it.seed=Math.floor(Math.random()*1e9);it.r={};it.done=false;$('jump').options[S.i].textContent=label(it);render(true)};
+/* 스페이스바를 여기서 쓸지: 힌트 칸, 조문 목록, 글자를 쓰던 빈칸에서는 원래 동작 그대로 둔다 */
+const spaceIsOurs=e=>{
+  const t=e.target;
+  return e.key===' '&&!$('play').hidden&&!e.isComposing&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!t.closest?.('.mr,select')&&!(t.matches?.('input.b')&&t.value);
+};
+addEventListener('keyup',e=>{if(e.target.tagName==='BUTTON'&&spaceIsOurs(e)) e.preventDefault()});   // 초점이 있는 단추가 함께 눌리지 않게
 addEventListener('keydown',e=>{
+  if(spaceIsOurs(e)){e.preventDefault();if(!e.repeat) reveal(e.target.matches?.('input.b')?+e.target.dataset.i:null);return}
   if($('play').hidden||e.isComposing||e.repeat) return;
   if(e.altKey&&e.code==='KeyM'){e.preventDefault();toggleMemo();return}
   if(e.target.closest&&e.target.closest('.mr')) return;   // 메모를 쓰는 중에는 채점·이동 단축키를 막는다
