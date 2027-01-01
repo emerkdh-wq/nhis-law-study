@@ -119,13 +119,6 @@ body.edit .bl.cu{outline:2px dashed var(--accent)}
 .qz-n{font-size:13px;color:var(--muted)}
 .qz-q{font-weight:700;margin:4px 0 10px}
 .qz-quote{background:color-mix(in srgb,var(--accent) 6%,transparent);border-left:3px solid var(--accent);border-radius:6px;padding:10px 12px;line-height:1.9;margin-bottom:12px;word-break:keep-all}
-.qz-quote u{text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:4px;font-weight:700}
-.qz-blank{display:inline-block;min-width:3em;border-bottom:2px solid var(--accent);text-align:center;color:var(--accent);font-weight:700}
-.qz-box{border:1.5px solid var(--ink,currentColor);border-radius:4px;padding:10px 12px;margin-bottom:12px;line-height:1.85;word-break:keep-all;background:var(--card)}
-.qz-exp .qz-ei{margin:3px 0;color:var(--ink,inherit)}
-.qz-ei b.o{color:var(--dec)}.qz-ei b.x{color:var(--bad)}
-.qz-ei s{opacity:.7}
-.qz-ei small{color:var(--muted)}
 .qz-bk{font:inherit;font-weight:700;border:0;border-bottom:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--card));color:inherit;padding:0 6px;margin:0 2px;border-radius:5px 5px 0 0;cursor:pointer;min-height:1.6em;line-height:1.6}
 .qz-bk span{visibility:hidden}
 .qz-bk.on span{visibility:visible}
@@ -133,21 +126,10 @@ body.edit .bl.cu{outline:2px dashed var(--accent)}
 .qz-bk.ok{background:color-mix(in srgb,var(--dec) 18%,var(--card));border-color:var(--dec)}
 .qz-bk.ng{background:var(--bad-bg);border-color:var(--bad)}
 .qz-ask{align-self:center;font-weight:700;margin-right:4px}
-.qz-in{font:inherit;font-weight:700;border:0;border-bottom:2px solid var(--accent);background:var(--card);color:inherit;padding:0 4px;margin:0 2px;border-radius:4px 4px 0 0;max-width:100%}
-.qz-in:focus{outline:2px solid color-mix(in srgb,var(--accent) 40%,transparent)}
-.qz-in.ok,.qz-o.ok{border-color:var(--dec);background:color-mix(in srgb,var(--dec) 15%,var(--card))}
-.qz-in.ng,.qz-o.ng{border-color:var(--bad);background:var(--bad-bg)}
-.qz-opts{display:grid;gap:8px}
-.qz-opts.ox{grid-template-columns:1fr 1fr}
-.qz-opts.ox .qz-o{font-size:22px;font-weight:700;text-align:center}
-.qz-o{font:inherit;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit;cursor:pointer;min-height:44px;line-height:1.5}
-.qz-o b{color:var(--accent);margin-right:4px}
-.qz-o:disabled{cursor:default}
 .qz-res{font-weight:700;margin:14px 0 8px}
 .qz-res.ok{color:var(--dec)}.qz-res.ng{color:var(--bad)}
 .qz-src{font-size:.92em;line-height:1.8;border:1px solid var(--line);border-radius:8px;padding:10px 12px;color:var(--muted)}
 .qz-src mark{background:color-mix(in srgb,#facc15 45%,transparent);color:inherit;font-weight:700}
-.qz-src ul{margin:6px 0;padding-left:1.4em;color:inherit}
 .qz-nav{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
 .qz-end{text-align:center;padding:20px 0}
 .qz-score{font:700 40px "Noto Serif KR",serif;color:var(--accent)}
@@ -583,20 +565,10 @@ const DELEG=/보건복지부장관이\s?정하여\s?고시하는|대통령령|�
 const SUBJ=/보건복지부장관|공단|심사평가원|이사장/g;
 const LIM=/이상|이하|이내|초과|미만/g;
 const STOP=new Set(['경우','다음','해당','관한','관하여','대하여','따라','따른','위하여','그','이','각','호','항','조','및','또는','등','수','것','때','바','자','중','외','내','이하','이상','같다','한다','있다','없다','정하는','정한다','필요한','사항','규정']);
-const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+const rnd=n=>Math.floor(Math.random()*n);
 const shuffle=a=>{for(let k=a.length-1;k>0;k--){const j=rnd(k+1);[a[k],a[j]]=[a[j],a[k]]}return a};
 const hangul=c=>/[가-힣]/.test(c||'');
 const norm=s=>s.replace(/\s/g,'');
-// 받침에 맞춰 조사 고치기(공단이 → 보건복지부장관이, 시ㆍ도지사가)
-const bat=w=>{const c=w.charCodeAt(w.length-1);return c>=0xAC00&&c<=0xD7A3?(c-0xAC00)%28:/[0-9]/.test(w.slice(-1))?(/[013678]$/.test(w)?1:0):0};
-function josa(w,rest){
-  const b=bat(w),nx=rest[1]||' ',end=!/[가-힣]/.test(nx);
-  const pr={'이':'가','가':'이','은':'는','는':'은','을':'를','를':'을','과':'와','와':'과'};
-  if(pr[rest[0]]&&(end||'은는을를과와'.includes(rest[0]))){const want=b?('이은을과'.includes(rest[0])?rest[0]:pr[rest[0]]):('가는를와'.includes(rest[0])?rest[0]:pr[rest[0]]);return want+rest.slice(1)}
-  if(/^으로/.test(rest)&&(!b||b===8)) return '로'+rest.slice(2);
-  if(/^로/.test(rest)&&b&&b!==8) return '으로'+rest.slice(1);
-  return rest;
-}
 const isDel=t=>/^(?:[①-⑳]\s*|\d+(?:의\d+)?\.\s*|[가-하](?:의\d+)?\.\s*)?삭제\s*(?:<[^>]*>)?$/.test(t);
 // 현행문: 개정으로 지워진 글자와 문단은 뺀다
 function cur(a){
@@ -607,7 +579,7 @@ function terms(p){
   NUM.lastIndex=0;
   while((m=NUM.exec(p))){
     const pre=p.slice(Math.max(0,m.index-1),m.index);
-    if(pre==='제'||/[\d,.]/.test(pre)) continue;
+    if(pre==='제'||/[\d,.]/.test(pre)||/\d[천만억]\s$/.test(p.slice(0,m.index))) continue;
     if(/^\d+년$/.test(norm(m[0]))&&+m[0].match(/\d+/)[0]>1900) continue;
     out.push({c:'num',s:m.index,w:m[0]});
   }
@@ -635,8 +607,6 @@ function clip(p,s,e,max=240){
   let a=Math.max(0,s-Math.floor((max-(e-s))/2)),b=Math.min(p.length,a+max);a=Math.max(0,b-max);return [a,b];
 }
 const lab=a=>KN[a.id[0]]+a.no;
-const short=(s,n=60)=>{if(s.length<=n)return s;const c=s.slice(0,n),i=c.lastIndexOf(' ');return (i>n*.6?c.slice(0,i):c)+' …'};
-const strip=t=>t.replace(/^(?:[①-⑳]\s*|\d+(?:의\d+)?\.\s*|[가-하](?:의\d+)?\.\s*)/,'');
 
 /* 헷갈리는 단어 바꾸기: 뜻이 가까운 짝끼리만 바꾼다 */
 const CONF={
@@ -708,107 +678,50 @@ function cands(p,k){
     if(off.some(([x,y])=>t.s<y&&e>x)||out.some(o=>t.s<o.s+o.w.length&&e>o.s)) continue;out.push(t)}
   out.sort((x,y)=>x.s-y.s);candMemo.set(key,out);return out;
 }
-const swap=(p,t,y)=>p.slice(0,t.s)+y+josa(y,p.slice(t.s+t.w.length));
 
-/* 유형별 문제 만들기: a=조문, ps=현행 문단 */
-// 4지선다 보기를 채울 때 쓰는 비슷한 말 묶음
-const KIN=[['직장가입자','지역가입자','피부양자','세대주','세대원'],['사용자','근로자','공무원','교직원'],['임명','위촉','추천','제청'],['해임','해촉','면직','정직'],['승인','허가','인가','신고'],
-  ['보고','통보','통지','고지'],['공고','고시','공표','공포'],['심의ㆍ의결','의결','심의','자문'],['신청','청구','신고','요청'],['전날','다음 날','해당일','말일'],['전달','다음 달','해당 달','말일'],
-  ['전년도','전전년도','해당 연도','다음 연도'],['매월','매년','매 분기','매 반기'],['연간','월간','분기','반기'],['이사장','상임이사','비상임이사','감사'],['위원장','부위원장','간사','당연직위원'],
-  ['징수','부과','환급','충당'],['면제','경감','감액','가산'],['취득','상실','변동','정지'],['휴업','폐업','합병','휴직'],['정지','취소','제한','철회'],['이의신청','심판청구','행정소송','심사청구'],
-  ['재정운영위원회','심의위원회','이사회','분쟁조정위원회'],['국가','지방자치단체','공단','사용자'],['과반수','3분의 1 이상','3분의 2 이상','4분의 3 이상'],['이상','이하','초과','미만'],['이내','이상','초과','미만'],
-  ['대통령령','보건복지부령','정관','규칙'],['보건복지부장관','공단','심사평가원','대통령'],['보건복지부장관','이사장','상임이사','대통령'],['보수월액','소득월액','표준보수월액','재산보험료부과점수'],['전부','일부','2분의 1','3분의 1']];
-function opts4(t,p){
-  const w=t.w.replace(/\s+/g,' '),out=[...new Set(t.to)].filter(y=>norm(y)!==norm(w)).slice(0,3);
-  const nb=p.slice(Math.max(0,t.s-14),t.s)+'|'+p.slice(t.s+t.w.length,t.s+t.w.length+14);
-  if(t.c!=='num') for(const g of shuffle(KIN.filter(g=>g.includes(w)))) for(const y of shuffle(g.slice())) if(out.length<3&&y!==w&&!out.includes(y)&&!nb.includes(y)) out.push(y);
-  return out.length===3?shuffle([w,...out]):null;
-}
-function mkBlank(a,ps){
-  const c=ps.flatMap((x,pi)=>cands(x.t,a.id[0]).filter(t=>t.c!=='form').map(t=>({t,pi})));
-  for(const {t,pi} of shuffle(c)){
-    const p=ps[pi].t,o=opts4(t,p);if(!o) continue;
-    const [x,y]=clip(p,t.s,t.s+t.w.length,180),w=t.w.replace(/\s+/g,' ');
-    return {k:'mc',tag:'빈칸 고르기',id:'b'+pi+'.'+t.s,q:'빈칸에 들어갈 말은?',quote:{pre:(x?'… ':'')+p.slice(x,t.s),post:pj(p.slice(t.s+t.w.length,y))+(y<p.length?' …':'')},o,a:o.indexOf(w),src:p,hl:[t.w]};
-  }
-  return null;
-}
-// 짧은 문장 넷 중 틀린 것 하나 고르기: 이 조문의 문장·호만 쓰고 한 곳만 바꾼다
-function mkWrong(a){
-  const k=a.id[0],own=ownText(a),its=[...new Set(cur(a).flatMap(x=>strip(x.t).split(/(?<=다\.) /)))].filter(t=>t.length>=6&&t.length<=90&&t.split('(').length===t.split(')').length&&!/다음 각 [호목]/.test(t));
-  if(its.length<4) return null;
-  const at=shuffle(its.map((_,i)=>i));let bi=-1,v=null;
-  for(const i of at){v=alter(its[i],k,own);if(v){bi=i;break}}
-  if(!v) return null;
-  const ids=shuffle([bi,...at.filter(i=>i!==bi).slice(0,3)]).sort((x,y)=>x-y),o=ids.map(i=>i===bi?v.t:its[i]);
-  return {k:'mc',tag:'4지선다',id:'w'+bi+'.'+v.s,q:tl(a)+'의 내용과 다른 것은?',o,a:ids.indexOf(bi),exp:'<div class="qz-ei"><b class="x">'+(ids.indexOf(bi)+1)+'번 ✕</b> <s>'+esc(v.to)+'</s> → <mark>'+esc(v.from)+'</mark></div><div class="qz-ei">'+esc(its[bi])+'</div>'};
-}
-function words(p){
-  // 빈칸으로 낼 만한 낱말(조사를 떼고 2글자 이상)
+/* 문제 만들기: 헷갈리기 쉬운 말 자리를 빈칸으로 비운다 */
+function words(p,min){
+  // 헷갈리는 말이 하나도 없는 조문에서만 쓰는 일반 낱말(조사를 뗀다)
   const out=[];const re=/[가-힣][가-힣ㆍ]+/g;let m;
+  const off=[...p.matchAll(/「[^」]*」|“[^”]*”/g)].map(x=>[x.index,x.index+x[0].length]);
   while((m=re.exec(p))){
     if(/[0-9A-Za-z가-힣)]/.test(p[m.index-1]||'')) continue;
     let w=m[0].replace(/(으로써|으로서|에서는|에게는|으로|에서|에게|부터|까지|하기|하는|된|하여|하고|한다|된다|이나|이며|와|과|은|는|이|가|을|를|의|에|로|도|만)$/,'');
-    if(w.length<2||STOP.has(w)||/ㆍ$/.test(w)) continue;
+    if(w.length<min||/[함한인된할될]$/.test(w)||STOP.has(w)||/ㆍ$/.test(w)||off.some(([x,y])=>m.index<y&&m.index+w.length>x)) continue;
     out.push({c:'word',s:m.index,w});
   }
   return out;
 }
-function mkCloze(a,ps){
-  const c=ps.map((x,pi)=>({pi,ts:terms(x.t).filter(t=>t.c!=='lim'),ws:words(x.t)})).filter(x=>x.ts.length||x.ws.length);if(!c.length) return null;
-  const {pi,ts,ws}=pick(c),p=ps[pi].t;
-  let cand=ts.length&&Math.random()<.7?ts:ws.filter(w=>w.w.length>=2);if(!cand.length) cand=ts.length?ts:ws;
-  const nb=Math.min(cand.length,1+rnd(cand===ts?3:2));
-  const ch=shuffle(cand.slice()).slice(0,nb).sort((x,y)=>x.s-y.s).filter((t,i,arr)=>!i||t.s>=arr[i-1].s+arr[i-1].w.length);
-  const s0=ch[0].s,e0=ch[ch.length-1].s+ch[ch.length-1].w.length;if(e0-s0>260) return null;
-  const [x,y]=clip(p,s0,e0,260),parts=[];let last=x;
+// 숫자·기한·의무 표현·단어 짝을 먼저, 공단·장관 같은 주체는 덜 나오게
+const WT={num:3,lim:3,form:3,conf:3,deleg:2,subj:1,word:1};
+// 너무 뻔한 자리(공단·이사장, 같은 문단에 또 나와 답이 보이는 말)는 문제가 모자랄 때만 쓴다
+const weak=(t,p)=>/^(?:공단|이사장)$/.test(t.w)||/^(?:conf|subj|word)$/.test(t.c)&&p.split(t.w).length>2;
+function cloze(p,ch){
+  const s0=ch[0].s,l=ch[ch.length-1],e0=l.s+l.w.length,[x,y]=clip(p,s0,e0,260),parts=[];let last=x;
   for(const t of ch){parts.push(p.slice(last,t.s));parts.push({a:t.w.replace(/\s+/g,' ')});last=t.s+t.w.length}
   parts.push(p.slice(last,y));if(x)parts[0]='… '+parts[0];if(y<p.length)parts[parts.length-1]+=' …';
-  return {k:'cz',tag:'빈칸 확인',id:'c'+pi+'.'+ch.map(t=>t.s).join('-'),q:'빈칸을 떠올린 뒤 눌러서 확인하세요',parts,src:p,hl:ch.map(t=>t.w)};
+  return {parts,src:p,cut:y-x<p.length,at:ch.map(t=>[t.s,t.w.length])};
 }
-/* ---- 4지선다: 보기는 모두 이 조문에서만 가져온다 ---- */
-const tl=a=>lab(a)+(a.title?'('+a.title+')':'');
-// 괄호 뒤 조사를 '을(를)'처럼 바꿔 답을 흘리지 않게
-function pj(rest){
-  const m=rest.match(/^(으로|로|이|가|은|는|을|를|과|와)(?![가-힣])|^(으로|로)(?=[서써])/);
-  if(!m) return rest;const w=m[0],map={'으로':'(으)로','로':'(으)로','이':'이(가)','가':'이(가)','은':'은(는)','는':'은(는)','을':'을(를)','를':'을(를)','과':'과(와)','와':'과(와)'};
-  return map[w]+rest.slice(w.length);
-}
-// 문장에서 단어 하나만 바꾼다. 바꾼 결과가 이 조문의 다른 내용과 같아지면(=맞는 말이 되면) 버린다
-function alter(t,k,own){
-  for(const c of shuffle(cands(t,k).slice())) for(const y of shuffle(c.to.slice())){
-    const r=swap(t,c,y);if(own.some(o=>o.includes(norm(r)))) continue;
-    return {t:r,s:c.s,from:c.w,to:y};
-  }
-  return null;
-}
-const ownText=a=>cur(a).map(x=>norm(strip(x.t)));
-// 같은 문장 네 개 중 조문과 일치하는 것
-function mkSame(a){
-  const k=a.id[0],own=ownText(a);
-  const src=[];for(const x of cur(a)) for(const s of strip(x.t).split(/(?<=다\.) /)) if(s.length>=15&&s.length<=80&&s.split('(').length===s.split(')').length) src.push(s);
-  for(const s of shuffle(src).slice(0,6)){
-    const vs=[],seen=new Set([norm(s)]);
-    // 서로 다른 자리를 먼저 쓰고, 모자라면 같은 자리의 다른 말을 쓴다
-    const c=shuffle(cands(s,k).slice()),all=[...c.map(t=>[t,t.to[0]]),...c.flatMap(t=>t.to.slice(1).map(y=>[t,y]))];
-    for(const [t,y] of all){if(vs.length>=3)break;const r=swap(s,t,y),n=norm(r);if(seen.has(n)||own.some(o=>o.includes(n)))continue;seen.add(n);vs.push({r,t,y})}
-    if(vs.length<3) continue;
-    const rows=shuffle([{r:s},...vs]),o=rows.map(v=>v.r);
-    return {k:'mc',tag:'같은 문장 찾기',id:'s'+norm(s).slice(0,20),q:tl(a)+'의 내용과 일치하는 것은?',o,a:o.indexOf(s),
-      exp:rows.map((v,i)=>'<div class="qz-ei"><b class="'+(v.t?'x':'o')+'">'+(i+1)+'번 '+(v.t?'✕':'○')+'</b> '+(v.t?'<s>'+esc(v.y)+'</s> → <mark>'+esc(v.t.w)+'</mark>':'조문 그대로')+'</div>').join('')};
-  }
-  return null;
-}
-const MAKERS=[[mkBlank,5],[mkCloze,2],[mkWrong,2],[mkSame,1]];
+// 한 문제에 빈칸 1~3개. 같은 자리는 한 번만 쓰고, 여러 문단에서 골고루 낸다
 function make(a,n){
-  const ps=cur(a);if(!ps.length) return [];
-  const out=[],seen=new Set(),used={};let g=0;
-  while(out.length<n&&g++<n*40){
-    // 같은 유형이 몰리지 않게, 많이 나온 유형은 가중치를 낮춘다
-    const ws=MAKERS.map(([f,w])=>w/(1+2*(used[f.name]||0)));let r=Math.random()*ws.reduce((x,y)=>x+y,0),f=MAKERS[0][0];
-    for(let i=0;i<ws.length;i++){r-=ws[i];if(r<0){f=MAKERS[i][0];break}}
-    const q=f(a,ps);if(!q||seen.has(q.id)) continue;
-    seen.add(q.id);used[f.name]=(used[f.name]||0)+1;out.push(q);
+  const k=a.id[0],ps=cur(a);
+  let left=ps.flatMap((x,pi)=>cands(x.t,k).map(t=>({...t,pi})));
+  if(!left.length) left=ps.flatMap((x,pi)=>terms(x.t).map(t=>({...t,pi})));
+  for(const min of [3,2]) if(!left.length) left=ps.flatMap((x,pi)=>words(x.t,min).map(t=>({...t,pi}))).slice(0,12);
+  const strong=left.filter(t=>!weak(t,ps[t.pi].t));if(strong.length>=3) left=strong;
+  for(const t of left) t.r=Math.pow(Math.random(),1/WT[t.c]);
+  left.sort((x,y)=>y.r-x.r);
+  const per=Math.max(1,Math.min(3,Math.floor(left.length/n))),used={},out=[];
+  while(out.length<n&&left.length){
+    const lo=Math.min(...left.map(t=>used[t.pi]||0)),t0=left.find(t=>(used[t.pi]||0)===lo),ch=[t0];
+    for(const t of left){
+      if(ch.length>=per) break;
+      if(t===t0||t.pi!==t0.pi||t.c==='word'&&ch.some(c=>c.w===t.w)) continue;
+      const all=[...ch,t],a0=Math.min(...all.map(c=>c.s)),e0=Math.max(...all.map(c=>c.s+c.w.length));
+      if(e0-a0<=200) ch.push(t);
+    }
+    left=left.filter(t=>!ch.includes(t));used[t0.pi]=(used[t0.pi]||0)+1;
+    out.push(cloze(ps[t0.pi].t,ch.sort((x,y)=>x.s-y.s)));
   }
   return out;
 }
@@ -819,7 +732,7 @@ const LS='hilaw:qz';
 function rec(){try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return {}}}
 function save(id,ok,n){const r=rec();r[id]={ok,n,at:Date.now()};QZR=r;try{localStorage.setItem(LS,JSON.stringify(r))}catch(e){}
   document.querySelectorAll('.qzb[data-qa="'+id+'"]').forEach(el=>{el.classList.add('done');el.textContent='퀴즈 '+ok+'/'+n})}
-function hl(src,ws){let h=esc(src);for(const w of ws){const e=esc(w);if(e) h=h.split(e).join('<mark>'+e+'</mark>')}return h}
+function hl(p,at){let h='',last=0;for(const [s,n] of at){h+=esc(p.slice(last,s))+'<mark>'+esc(p.slice(s,s+n))+'</mark>';last=s+n}return h+esc(p.slice(last))}
 function open(id){
   const a=A[id];if(!a) return;
   S.a=a;S.qs=make(a,5);S.i=0;S.ok=0;S.done=false;
@@ -836,39 +749,21 @@ function draw(){
     return;
   }
   const q=S.qs[S.i];
-  let h='<div class="qz-top"><span class="qz-tag">'+esc(q.tag)+'</span><span class="qz-n"><span id="qzClock">0분 00초</span> · '+(S.i+1)+' / '+S.qs.length+'</span></div><div class="qz-q">'+(S.i+1)+'. '+esc(q.q)+'</div>';
-  if(q.box) h+='<div class="qz-box">'+q.box+'</div>';
-  if(q.k==='cz'){
-    let bi=0;h+='<div class="qz-quote">'+q.parts.map(x=>typeof x==='string'?esc(x):'<button class="qz-bk" data-i="'+(bi++)+'" aria-label="빈칸 '+bi+' 정답 보기"><span>'+esc(x.a)+'</span></button>').join('')+'</div>';
-    h+='<div class="qz-nav" id="qzCz"><button class="chip act" data-qz="reveal">정답 모두 보기</button></div>';
-  }else{
-    if(q.quote){
-      if(q.quote.pre!=null) h+='<div class="qz-quote">'+esc(q.quote.pre)+'<span class="qz-blank">　?　</span>'+esc(q.quote.post)+'</div>';
-      else if(q.quote.mark!=null) h+='<div class="qz-quote">'+esc(q.quote.txt)+'<u>'+esc(q.quote.mark)+'</u>'+esc(q.quote.after)+'</div>';
-      else h+='<div class="qz-quote">'+esc(q.quote.txt)+'</div>';
-    }
-    h+='<div class="qz-opts'+(q.k==='ox'?' ox':'')+'">'+(q.k==='ox'?['O','X'].map((x,i)=>'<button class="qz-o" data-o="'+i+'">'+x+'</button>').join(''):q.o.map((x,i)=>'<button class="qz-o" data-o="'+i+'"><b>'+(i+1)+'</b> '+esc(x)+'</button>').join(''))+'</div>';
-  }
+  let h='<div class="qz-top"><span class="qz-tag">빈칸 채우기</span><span class="qz-n"><span id="qzClock">0분 00초</span> · '+(S.i+1)+' / '+S.qs.length+'</span></div><div class="qz-q">'+(S.i+1)+'. 빈칸을 떠올린 뒤 눌러서 확인하세요</div>',bi=0;
+  h+='<div class="qz-quote">'+q.parts.map(x=>typeof x==='string'?esc(x):'<button class="qz-bk" data-i="'+(bi++)+'" aria-label="빈칸 '+bi+' 정답 보기"><span>'+esc(x.a)+'</span></button>').join('')+'</div>';
+  h+='<div class="qz-nav" id="qzCz"><button class="chip act" data-qz="reveal">정답 모두 보기</button></div>';
   h+='<div class="qz-fb" id="qzFb"></div>';
   b.innerHTML=h;b.scrollTop=0;
-  // 문제마다 걸린 시간(연습문제의 '분 초' 칸)
+  // 문제마다 걸린 시간
   clearInterval(S.tm);S.t0=Date.now();S.tm=setInterval(tick,1000);
 }
 function tick(){const el=document.getElementById('qzClock');if(!el){clearInterval(S.tm);return}const sec=Math.floor((Date.now()-S.t0)/1000);el.textContent=Math.floor(sec/60)+'분 '+String(sec%60).padStart(2,'0')+'초'}
-function feedback(ok,extra){
+function feedback(ok){
   const q=S.qs[S.i];if(ok)S.ok++;S.done=true;tick();clearInterval(S.tm);
-  let h='<div class="qz-res '+(ok?'ok':'ng')+'">'+(ok?'정답':'오답')+(extra||'')+'</div>';
-  if(q.exp) h+='<div class="qz-src qz-exp">'+q.exp+'</div>';
-  else if(q.list) h+='<div class="qz-src">'+esc(short(q.src,120))+'<ul>'+q.list.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>'+(q.note?'<small>'+esc(q.note)+'</small>':'')+'</div>';
-  else if(q.src) h+='<div class="qz-src">'+hl(q.src,q.hl)+'</div>';
+  let h='<div class="qz-res '+(ok?'ok':'ng')+'">'+(ok?'알았어요':'다시 볼 문제')+'</div>'+(q.cut?'<div class="qz-src">'+hl(q.src,q.at)+'</div>':''); // 줄여 보여 준 문단만 전체를 다시 보여 준다
   h+='<div class="qz-nav"><button class="chip act" data-qz="next">'+(S.i+1<S.qs.length?'다음 문제':'결과 보기')+'</button></div>';
   $('#qzFb').innerHTML=h;
   const nx=$('#qzFb').querySelector('[data-qz=next]');nx.focus({preventScroll:true});nx.scrollIntoView({block:'nearest'});
-}
-function answerMC(i){
-  if(S.done) return;const q=S.qs[S.i],right=q.k==='ox'?(q.a?0:1):q.a;
-  document.querySelectorAll('#qzBody .qz-o').forEach((el,j)=>{el.disabled=true;if(j===right)el.classList.add('ok');else if(j===i)el.classList.add('ng')});
-  feedback(i===right,i===right?'':' · 답: '+(q.k==='ox'?(q.a?'O':'X'):(right+1)+'번'));
 }
 // 빈칸 확인: 눌러서 정답을 보고, 다 열면 스스로 알았는지 고른다
 function reveal(el){
@@ -882,7 +777,6 @@ function selfGrade(ok){
   $('#qzCz').remove();feedback(ok);
 }
 $('#qzBody').addEventListener('click',e=>{
-  const o=e.target.closest('.qz-o');if(o){answerMC(+o.dataset.o);return}
   const bk=e.target.closest('.qz-bk');if(bk){reveal(bk);return}
   const c=e.target.closest('[data-qz]');if(!c) return;
   const v=c.dataset.qz;
@@ -896,13 +790,9 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){close();return}
   if(e.target.tagName==='INPUT') return;
   const q=S.qs[S.i];if(!q||S.done) return;
-  if(/^[1-4]$/.test(e.key)&&q.k==='mc'&&+e.key<=q.o.length) answerMC(+e.key-1);
-  if(q.k==='ox'&&/^[oOxX]$/.test(e.key)) answerMC(/[oO]/.test(e.key)?0:1);
-  if(q.k==='cz'){
-    const left=document.querySelector('#qzBody .qz-bk:not(.on)');
-    if(left&&(e.key===' '||e.key==='Enter')){e.preventDefault();reveal(left)}
-    else if(!left&&/^[oOxX]$/.test(e.key)) selfGrade(/[oO]/.test(e.key));
-  }
+  const bk=document.querySelector('#qzBody .qz-bk:not(.on)');
+  if(bk&&(e.key===' '||e.key==='Enter')){e.preventDefault();reveal(bk)}
+  else if(!bk&&/^[oOxX]$/.test(e.key)) selfGrade(/[oO]/.test(e.key));
 });
 $('#qzClose').onclick=close;$('#qzBg').onclick=close;
 $('#qzNew').onclick=()=>{if(S.a)open(S.a.id)};
