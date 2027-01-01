@@ -89,6 +89,8 @@ kbd{font:12px ui-monospace,monospace;border:1px solid var(--line);border-radius:
       <button class="pri" id="go" style="margin-left:auto">시작</button>
     </div>
     <div class="stat" id="stat"></div>
+    <h2>장별 모의고사</h2>
+    <div class="row" id="mocks"></div>
   </section>
 
   <section id="quiz" hidden>
@@ -482,6 +484,7 @@ function finish(){
 }
 function home(){$('#quiz').hidden=true;$('#done').hidden=true;$('#start').hidden=false;renderStart()}
 
+$('#mocks').innerHTML=CH.map((c,k)=>'<a class="chip" style="display:inline-flex;align-items:center;border:1px solid var(--line);color:inherit;text-decoration:none" href="'+(/^http/.test(location.protocol)?'../mock/':'장별_모의고사.html')+'#'+(k+1)+'">'+(k+1)+'장</a>').join('');
 $('#chs').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=+b.dataset.c;sel.has(k)?sel.delete(k):sel.add(k);renderStart()});
 $('#allCh').addEventListener('click',()=>{sel=new Set(CH.map((_,k)=>k));renderStart()});
 $('#noCh').addEventListener('click',()=>{sel.clear();renderStart()});

@@ -112,6 +112,7 @@ body.edit .bl.cu{outline:2px dashed var(--accent)}
 .bxd .bxi{padding:0 8px 8px}
 .bxd img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:6px;margin-bottom:6px;background:#fff}
 .qzb{font:600 11px "Noto Sans KR";color:var(--accent);background:none;border:1px solid var(--accent);border-radius:5px;padding:2px 7px;cursor:pointer;min-height:22px;margin-left:auto;align-self:center}
+.mkb{font:600 13px "Noto Sans KR";color:var(--accent);border:1px solid var(--accent);border-radius:7px;padding:4px 10px;margin-left:10px;text-decoration:none;display:inline-block;vertical-align:middle}
 .qzb.done{background:color-mix(in srgb,var(--accent) 12%,transparent)}
 .qz-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .qz-tag{font-size:12px;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:2px 9px}
@@ -403,7 +404,7 @@ function render(){
   const chOf={};D.ch.forEach(c=>chOf[c[1]]=c[0]);
   for(const a of D.law){
     const ds=st.showD?(kids[a.id]?.D||[]):[], rs=st.showR?(kids[a.id]?.R||[]):[];
-    if(chOf[a.id]&&!st.q&&!st.wrongOnly) h+='<h2 class="ch" id="ch-'+a.id+'">'+esc(chOf[a.id])+'</h2>';
+    if(chOf[a.id]&&!st.q&&!st.wrongOnly) h+='<h2 class="ch" id="ch-'+a.id+'">'+esc(chOf[a.id])+'<a class="mkb" href="mock/#'+(D.ch.findIndex(c=>c[1]===a.id)+1)+'">모의고사</a></h2>';
     if(!matchQ([a,...ds,...rs])) continue;
     const ctx={occ:{},hasWrong:false};
     let b='<section class="blk" id="'+a.id+'">'+artHTML(a,ctx);

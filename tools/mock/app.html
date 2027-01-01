@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>장별 모의고사 · 국민건강보험법</title>
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f7f4ee,#16171a);--card:light-dark(#fffdf9,#1e2024);--ink:light-dark(#1f1d1a,#e6e3dd);
+  --muted:light-dark(#6f6a62,#9b978f);--line:light-dark(#e3ddd2,#33363c);--accent:light-dark(#7a3b1d,#e3a27c);
+  --ok:light-dark(#1f7a45,#7ee2a8);--ok-bg:light-dark(#e3f4e9,#163322);--bad:light-dark(#b42318,#ff8a80);--bad-bg:light-dark(#fde8e6,#3a1d1b);
+  --soft:light-dark(#f3eee4,#25272c)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:760px;margin:0 auto;padding:16px 14px 90px}
+h1{font:700 21px "Noto Serif KR","AppleMyungjo",serif;color:var(--accent);margin:4px 0 2px}
+h2{font-size:18px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,a.btn{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button.pri{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:700}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chl{display:grid;gap:8px;margin:14px 0}
+.ch{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.ch.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.ch b{display:block}
+.ch .row{flex:none}
+.ch>div:first-child{flex:1 1 210px}
+.best{color:var(--accent);font-weight:700}
+.bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--accent);width:0}
+.meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:6px;border:1px solid currentColor;color:var(--accent);margin-right:6px}
+.q{font-weight:600;margin:8px 0 12px;font-size:17px}
+.q u{text-decoration-thickness:2px;text-underline-offset:3px}
+.box{border:1px solid var(--ink);border-radius:4px;padding:10px 14px;margin:0 0 14px;font-size:15px}
+.box div{display:flex;gap:6px;margin:5px 0}
+.box div>b{flex:none}
+.opts{display:grid;gap:8px}
+.opts.n{grid-template-columns:repeat(4,1fr)}
+@media(max-width:480px){.opts.n{grid-template-columns:1fr 1fr}}
+.opt{justify-content:flex-start;text-align:left;padding:9px 12px;line-height:1.55;gap:8px;align-items:flex-start}
+.opt>b{flex:none}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:var(--soft);box-shadow:0 0 0 1px var(--accent);font-weight:600}
+.pal{display:flex;flex-wrap:wrap;gap:6px}
+.pal button{min-height:38px;min-width:40px;padding:0 6px;font-size:14px}
+.pal .a{background:var(--soft);font-weight:700;border-color:var(--muted)}
+.pal .cur{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.pal .o{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.pal .x{background:var(--bad-bg);color:var(--bad);border-color:var(--bad)}
+.big{font:700 40px/1.3 "Noto Serif KR",serif;color:var(--accent)}
+.warn{background:var(--soft);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;margin-top:12px;font-size:14px}
+.r{border-left:4px solid var(--ok)}
+.r.x{border-left-color:var(--bad)}
+.ro{display:grid;gap:4px;font-size:14px;margin:0 0 10px}
+.ro div{padding:4px 10px;border-radius:8px;border:1px solid transparent;display:flex;gap:6px}
+.ro .ok{background:var(--ok-bg);color:var(--ok);font-weight:600}
+.ro .bad{background:var(--bad-bg);color:var(--bad)}
+.ex{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14.5px}
+.it{padding:8px 0;border-top:1px solid var(--line)}
+.it:first-child{border-top:0;padding-top:0}
+.it .m{font-weight:700;margin-right:4px}
+.it .m.o{color:var(--ok)}.it .m.x{color:var(--bad)}
+.ref{color:var(--muted);font-size:12.5px;margin-left:4px}
+del{color:var(--bad);text-decoration-thickness:2px}
+ins{color:var(--ok);font-weight:700;text-decoration:none;background:var(--ok-bg);border-radius:3px;padding:0 3px}
+.ex details{margin-top:2px;font-size:13px;color:var(--muted)}
+.ex summary{cursor:pointer;min-height:24px}
+</style>
+</head>
+<body>
+<main id="m"></main>
+<script>
+'use strict';
+const DATA=/*DATA*/[];
+const $=s=>document.querySelector(s),M=$('#m');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LS='nhis-mock:';
+const get=(k,d)=>{try{const v=localStorage.getItem(LS+k);return v?JSON.parse(v):d}catch(e){return d}};
+const put=(k,v)=>{try{v===null?localStorage.removeItem(LS+k):localStorage.setItem(LS+k,JSON.stringify(v))}catch(e){}};
+const NUM='①②③④',JA='ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊ';
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const shuf=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+
+/* 문항 정의 + 시드 → 실제로 보여 줄 문제 {box, opts, ans} */
+function make(ci,qi,seed){
+  const q=DATA[ci].q[qi],v=seed>0,r=rng((seed||7)*1009+ci*97+qi*13+1);r();
+  const o={q,ci,qi,opts:[],ans:0,its:null,num:false};
+  if(q.it){
+    let its=q.it.map(d=>({d,ok:d.ok}));
+    const n=its.length,want=q.p!=='틀린';
+    if(v){
+      if(q.t==='1'){
+        const can=want?[]:its.filter(x=>x.d.x);
+        if(want){const k=Math.floor(r()*n),oth=its.filter((x,i)=>i!==k);if(oth.every(x=>x.d.x))its.forEach((x,i)=>x.ok=i===k)}
+        else{const k=can[Math.floor(r()*can.length)];its.forEach(x=>x.ok=x!==k)}
+      }else for(let g=0;g<60;g++){
+        its.forEach(x=>x.ok=x.d.x?r()<.55:x.d.ok);
+        const k=its.filter(x=>x.ok===want).length;
+        if(k>=1&&(q.t!=='c'||k<n))break;
+      }
+      its=shuf(its,r);
+    }
+    its.forEach(x=>x.s=!x.ok&&x.d.x?x.d.x:x.d.o);
+    o.its=its;
+    const hit=its.map(x=>x.ok===want),k=hit.filter(Boolean).length;
+    if(q.t==='1'){o.opts=its.map(x=>x.s);o.ans=hit.indexOf(true)}
+    else if(q.t==='c'){
+      const key=h=>h.map((b,i)=>b?JA[i]:'').filter(Boolean).join(', '),set=new Set([key(hit)]);
+      for(let g=0;set.size<4&&g<500;g++){const h=hit.slice();h[Math.floor(r()*n)]^=1;if(r()<.6)h[Math.floor(r()*n)]^=1;const s=key(h);if(s)set.add(s)}
+      o.opts=[...set].sort((a,b)=>a.length-b.length||(a<b?-1:1));o.ans=o.opts.indexOf(key(hit));
+    }else{
+      const lo=Math.max(1,k-3),hi=Math.min(k,n-3),st=lo+Math.floor(r()*(Math.max(lo,hi)-lo+1));
+      o.opts=[0,1,2,3].map(i=>st+i+'개');o.ans=k-st;o.num=true;
+    }
+  }else if(q.t==='s'){
+    const f=s=>parseFloat(s.replace(/[^\d.]/g,''));
+    o.opts=[q.a,...q.w4].sort((a,b)=>f(a)-f(b));o.ans=o.opts.indexOf(q.a);o.num=true;
+  }else{
+    const p=shuf(q.op,r);o.opts=p.map(x=>x[0]);o.ans=p.findIndex(x=>x[1]);
+  }
+  return o;
+}
+
+let S=null,Q=[],timer=0; /* S: {ci,seed,ids,ans,at,sec,sub} */
+function build(){Q=S.ids.map(i=>make(S.ci,i,S.seed))}
+function save(){put('run'+S.ci,S)}
+function tick(on){clearInterval(timer);timer=0;if(on)timer=setInterval(()=>{if(document.hidden)return;S.sec++;const e=$('#tm');if(e)e.textContent=mmss(S.sec);if(S.sec%5===0)save()},1000)}
+function start(ci,seed,ids,sub){
+  S={ci,seed,ids:ids||DATA[ci].q.map((_,i)=>i),ans:{},at:0,sec:0,sub:!!sub,v:DATA[ci].q.length};build();save();exam();
+}
+function resume(ci){S=get('run'+ci,null);if(!S)return home(ci);build();exam()}
+
+function home(on){
+  tick(false);S=null;
+  const best=get('best',{});
+  M.innerHTML='<h1>장별 모의고사</h1><div class="sub">국민건강보험법 · 시행령 · 시행규칙. 최근 기출 복원 문제의 출제 방식(박스형 개수 고르기, 숫자 합, 대화·사례형)에 맞춘 문제입니다.</div>'+
+  '<div class="chl">'+DATA.map((c,i)=>{const b=best[i],r=get('run'+i,null),ok=r&&r.v===c.q.length;
+    return '<section class="ch'+(on===i?' on':'')+'" id="c'+(i+1)+'"><div><b>'+esc(c.n)+'</b><span class="sub">'+c.q.length+'문항'+(b?' · 최고 <span class="best">'+b.s+'점</span> · '+b.n+'회 응시':'')+'</span></div><div class="row">'+
+    (ok?'<button data-res="'+i+'">이어 풀기 '+Object.keys(r.ans).length+'/'+r.ids.length+'</button>':'')+
+    '<button class="pri" data-go="'+i+'">모의고사</button><button data-var="'+i+'">변형</button></div></section>'}).join('')+'</div>'+
+  '<div class="sub"><b>모의고사</b>는 항상 같은 문제, <b>변형</b>은 누를 때마다 맞는 지문과 틀린 지문이 바뀌고 순서도 섞입니다. “기출 유형” 표시는 그 주제나 형식이 나온 시험이며, 문제 자체는 현행 조문으로 새로 만들었습니다.</div>'+
+  (/^http/.test(location.protocol)?'<div class="row" style="margin-top:14px"><a class="btn" href="../">조문 보기</a><a class="btn" href="../quiz/">장별 퀴즈</a></div>':'');
+  if(on!=null){const e=$('#c'+(on+1));e&&e.scrollIntoView({block:'center'})}else scrollTo(0,0);
+}
+
+const stem=q=>{
+  let s=esc(q.p&&q.t!=='1'?q.q:q.q).replace(/(옳은|틀린|옳지 않은|다른)( 것[은만])/g,'<u>$1</u>$2').replace(/(것이? 아닌|제외되는|서로 다른)/g,'<u>$1</u>');
+  return s};
+const tags=q=>(q.g||[]).map(g=>'<span class="tag">기출 유형 '+g.replace('상','년 상반기').replace('하','년 하반기')+'</span>').join('');
+function boxes(o){
+  let h='';
+  if(o.q.bx)h+='<div class="box">'+o.q.bx.map(b=>'<div>'+esc(b)+'</div>').join('')+'</div>';
+  if(o.its&&o.q.t!=='1')h+='<div class="box">'+o.its.map((x,i)=>'<div><b>'+JA[i]+'.</b><span>'+esc(x.s)+'</span></div>').join('')+'</div>';
+  return h;
+}
+function exam(){
+  const n=Q.length,i=S.at,o=Q[i],done=Object.keys(S.ans).length;
+  M.innerHTML='<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><h1>'+esc(DATA[S.ci].n)+' 모의고사</h1><div class="sub">'+(S.sub?'틀린 문제 다시 풀기':S.seed?'변형':'기본')+' · 권장 '+n+'분</div></div><button id="quit" style="flex:none">나가기</button></div>'+
+  '<div class="bar"><i style="width:'+done/n*100+'%"></i></div><div class="meta"><span>'+(i+1)+' / '+n+' (푼 문제 '+done+')</span><span id="tm">'+mmss(S.sec)+'</span></div>'+
+  '<section class="card"><div>'+tags(o.q)+'</div><div class="q">'+(i+1)+'. '+stem(o.q)+'</div>'+boxes(o)+
+  '<div class="opts'+(o.num?' n':'')+'">'+o.opts.map((t,k)=>'<button class="opt" data-o="'+k+'" aria-pressed="'+(S.ans[i]===k)+'"><b>'+NUM[k]+'</b><span>'+esc(t)+'</span></button>').join('')+'</div></section>'+
+  '<div class="row" style="justify-content:space-between"><button id="prev"'+(i?'':' disabled')+'>이전 문제</button>'+(i<n-1?'<button id="next" class="pri">다음 문제</button>':'<button id="sub" class="pri">제출하고 채점</button>')+'</div>'+
+  '<section class="card"><div class="pal">'+Q.map((_,k)=>'<button data-j="'+k+'" aria-label="'+(k+1)+'번'+(S.ans[k]!=null?' 답함':'')+'" class="'+(S.ans[k]!=null?'a ':'')+(k===i?'cur':'')+'">'+(k+1)+'</button>').join('')+'</div>'+
+  (i<n-1?'<div class="row" style="margin-top:12px"><button id="sub">제출하고 채점</button></div>':'')+'<div id="ask"></div></section>';
+  tick(true);
+}
+function go(i){if(i<0||i>=Q.length)return;S.at=i;save();exam();scrollTo(0,0)}
+function pick(k){const o=Q[S.at];if(!o||k>=o.opts.length)return;if(S.ans[S.at]===k)delete S.ans[S.at];else S.ans[S.at]=k;save();const y=scrollY;exam();scrollTo(0,y)}
+function trySub(){
+  const left=Q.map((_,i)=>i).filter(i=>S.ans[i]==null);
+  if(!left.length)return result();
+  $('#ask').innerHTML='<div class="warn">아직 안 푼 문제가 '+left.length+'개 있습니다 ('+left.slice(0,8).map(i=>i+1).join(', ')+(left.length>8?' …':'')+'번). 안 푼 문제는 틀린 것으로 채점합니다.<div class="row" style="margin-top:8px"><button data-j="'+left[0]+'">안 푼 문제로</button><button id="force" class="pri">그대로 채점</button></div></div>';
+  $('#ask').scrollIntoView({block:'nearest'});
+}
+function diff(x){ /* 틀린 지문: 바꾼 말은 지우고 원문을 표시 */
+  const d=x.d;if(x.ok||!d.x)return esc(x.s);
+  return esc(d.o.slice(0,d.i))+'<del>'+esc(d.b)+'</del> <ins>'+esc(d.a)+'</ins>'+esc(d.o.slice(d.i+d.a.length));
+}
+function explain(o){
+  const q=o.q;let h='';
+  if(o.its){
+    const l=q.t==='l';
+    h+=o.its.map((x,i)=>'<div class="it"><span class="m '+(x.ok?'o':'x')+'">'+(q.t==='1'?NUM[i]:JA[i]+'.')+' '+(x.ok?(l?'해당':'옳음'):(l?'해당 안 됨':'틀림'))+'</span>'+diff(x)+'<span class="ref">'+esc(x.d.r)+'</span>'+(!x.ok&&!x.d.x&&x.d.y?'<div class="sub">→ '+esc(x.d.y)+'</div>':'')+(x.d.s&&x.d.s!==x.d.o&&!(l&&!x.d.ok&&!x.d.x)?'<details><summary>조문 원문</summary>'+esc(x.d.s)+'</details>':'')+'</div>').join('');
+  }
+  if(q.e)h+='<div class="it">'+esc(q.e)+'</div>';
+  if(q.rf)h+='<div class="it sub">근거: '+esc([...new Set(q.rf)].join(', '))+'</div>';
+  return h;
+}
+function result(){
+  tick(false);
+  const n=Q.length,good=Q.map((o,i)=>S.ans[i]===o.ans),k=good.filter(Boolean).length,s=Math.round(k/n*100),ci=S.ci;
+  if(!S.sub&&!S.done){const b=get('best',{}),p=b[ci]||{s:0,n:0};b[ci]={s:Math.max(p.s,s),n:p.n+1};put('best',b)}
+  S.done=true;put('run'+ci,null);
+  const bad=Q.map((o,i)=>i).filter(i=>!good[i]);
+  M.innerHTML='<h1>'+esc(DATA[ci].n)+' 채점 결과</h1><section class="card"><div class="big">'+s+'점</div><div>'+n+'문제 중 <b>'+k+'개</b> 정답 · 걸린 시간 '+mmss(S.sec)+'</div><div class="pal" style="margin:12px 0">'+good.map((g,i)=>'<button data-to="'+i+'" class="'+(g?'o':'x')+'" aria-label="'+(i+1)+'번 '+(g?'정답':'오답')+'">'+(i+1)+'</button>').join('')+'</div><div class="row">'+
+  (bad.length?'<button class="pri" id="again">틀린 문제만 다시 풀기 ('+bad.length+')</button><button id="only" aria-pressed="false">틀린 문제만 보기</button>':'')+'<button data-var="'+ci+'">변형으로 다시</button><button id="quit">장 선택으로</button></div></section>'+
+  Q.map((o,i)=>'<section class="card r'+(good[i]?'':' x')+'" id="r'+i+'"><div>'+tags(o.q)+'<span class="sub">'+(good[i]?'정답':S.ans[i]==null?'안 풂':'오답')+'</span></div><div class="q">'+(i+1)+'. '+stem(o.q)+'</div>'+
+    (o.q.bx?'<div class="box">'+o.q.bx.map(b=>'<div>'+esc(b)+'</div>').join('')+'</div>':'')+
+    (o.q.t==='1'?'<div class="sub" style="margin-bottom:8px">정답 '+NUM[o.ans]+(good[i]||S.ans[i]==null?'':' · 고른 답 '+NUM[S.ans[i]])+'</div>':'<div class="ro">'+o.opts.map((t,j)=>'<div class="'+(j===o.ans?'ok':j===S.ans[i]?'bad':'')+'"><b>'+NUM[j]+'</b><span>'+esc(t)+(j===o.ans?' (정답)':j===S.ans[i]?' (고른 답)':'')+'</span></div>').join('')+'</div>')+
+    '<div class="ex">'+explain(o)+'</div></section>').join('');
+  scrollTo(0,0);
+}
+M.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.go)return start(+d.go,0);
+  if(d.var)return start(+d.var,1+Math.floor(Math.random()*1e6));
+  if(d.res)return resume(+d.res);
+  if(d.o)return pick(+d.o);
+  if(d.j)return go(+d.j);
+  if(d.to)return $('#r'+d.to).scrollIntoView({behavior:'smooth',block:'start'});
+  if(b.id==='prev')go(S.at-1);
+  else if(b.id==='next')go(S.at+1);
+  else if(b.id==='sub')trySub();
+  else if(b.id==='force')result();
+  else if(b.id==='quit'){if(!S.done)save();home(S.ci)}
+  else if(b.id==='again')start(S.ci,S.seed,S.ids.filter((_,i)=>S.ans[i]!==Q[i].ans),true);
+  else if(b.id==='only'){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.textContent=on?'모두 보기':'틀린 문제만 보기';document.querySelectorAll('.r:not(.x)').forEach(x=>x.hidden=on)}
+});
+addEventListener('keydown',e=>{
+  if(!S||S.done||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+  if(e.key>='1'&&e.key<='4')pick(+e.key-1);
+  else if(e.key==='ArrowLeft')go(S.at-1);
+  else if(e.key==='ArrowRight')go(S.at+1);
+});
+function route(){const m=/^#([1-9])$/.exec(location.hash);home(m?+m[1]-1:null)}
+addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>
