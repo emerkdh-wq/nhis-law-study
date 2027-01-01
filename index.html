@@ -758,9 +758,9 @@ function draw(){
   clearInterval(S.tm);S.t0=Date.now();S.tm=setInterval(tick,1000);
 }
 function tick(){const el=document.getElementById('qzClock');if(!el){clearInterval(S.tm);return}const sec=Math.floor((Date.now()-S.t0)/1000);el.textContent=Math.floor(sec/60)+'분 '+String(sec%60).padStart(2,'0')+'초'}
-function feedback(ok){
-  const q=S.qs[S.i];if(ok)S.ok++;S.done=true;tick();clearInterval(S.tm);
-  let h='<div class="qz-res '+(ok?'ok':'ng')+'">'+(ok?'알았어요':'다시 볼 문제')+'</div>'+(q.cut?'<div class="qz-src">'+hl(q.src,q.at)+'</div>':''); // 줄여 보여 준 문단만 전체를 다시 보여 준다
+function feedback(){
+  const q=S.qs[S.i];S.done=true;tick();clearInterval(S.tm);
+  let h='<div class="qz-res ng">다시 볼 문제</div>'+(q.cut?'<div class="qz-src">'+hl(q.src,q.at)+'</div>':''); // 줄여 보여 준 문단만 전체를 다시 보여 준다
   h+='<div class="qz-nav"><button class="chip act" data-qz="next">'+(S.i+1<S.qs.length?'다음 문제':'결과 보기')+'</button></div>';
   $('#qzFb').innerHTML=h;
   const nx=$('#qzFb').querySelector('[data-qz=next]');nx.focus({preventScroll:true});nx.scrollIntoView({block:'nearest'});
@@ -773,8 +773,9 @@ function reveal(el){
 }
 function selfGrade(ok){
   if(S.done) return;
-  document.querySelectorAll('#qzBody .qz-bk').forEach(el=>{el.disabled=true;el.classList.add(ok?'ok':'ng')});
-  $('#qzCz').remove();feedback(ok);
+  if(ok){S.ok++;S.i++;draw();return} // 알았어요: 바로 다음 문제
+  document.querySelectorAll('#qzBody .qz-bk').forEach(el=>{el.disabled=true;el.classList.add('ng')});
+  $('#qzCz').remove();feedback();
 }
 $('#qzBody').addEventListener('click',e=>{
   const bk=e.target.closest('.qz-bk');if(bk){reveal(bk);return}
