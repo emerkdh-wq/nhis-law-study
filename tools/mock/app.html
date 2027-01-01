@@ -44,12 +44,18 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .opt{justify-content:flex-start;text-align:left;padding:9px 12px;line-height:1.55;gap:8px;align-items:flex-start}
 .opt>b{flex:none}
 .opt[aria-pressed="true"]{border-color:var(--accent);background:var(--soft);box-shadow:0 0 0 1px var(--accent);font-weight:600}
+.opt:disabled{opacity:.6}
+.opt.ok,.opt.bad{opacity:1}
+.opt.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok);font-weight:600}
+.opt.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--bad);box-shadow:none}
+.vd{margin-top:12px;font-weight:700;color:var(--ok)}
+.vd.x{color:var(--bad)}
 .pal{display:flex;flex-wrap:wrap;gap:6px}
 .pal button{min-height:38px;min-width:40px;padding:0 6px;font-size:14px}
-.pal .a{background:var(--soft);font-weight:700;border-color:var(--muted)}
-.pal .cur{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+
 .pal .o{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
 .pal .x{background:var(--bad-bg);color:var(--bad);border-color:var(--bad)}
+.pal .cur{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 .big{font:700 40px/1.3 "Noto Serif KR",serif;color:var(--accent)}
 .warn{background:var(--soft);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;margin-top:12px;font-size:14px}
 .r{border-left:4px solid var(--ok)}
@@ -142,7 +148,7 @@ function home(on){
     return '<section class="ch'+(on===i?' on':'')+'" id="c'+(i+1)+'"><div><b>'+esc(c.n)+'</b><span class="sub">'+c.q.length+'문항'+(b?' · 최고 <span class="best">'+b.s+'점</span> · '+b.n+'회 응시':'')+'</span></div><div class="row">'+
     (ok?'<button data-res="'+i+'">이어 풀기 '+Object.keys(r.ans).length+'/'+r.ids.length+'</button>':'')+
     '<button class="pri" data-go="'+i+'">모의고사</button><button data-var="'+i+'">변형</button></div></section>'}).join('')+'</div>'+
-  '<div class="sub"><b>모의고사</b>는 항상 같은 문제, <b>변형</b>은 누를 때마다 맞는 지문과 틀린 지문이 바뀌고 순서도 섞입니다. “기출 유형” 표시는 그 주제나 형식이 나온 시험이며, 문제 자체는 현행 조문으로 새로 만들었습니다.</div>'+
+  '<div class="sub">답을 고르면 바로 정답과 해설이 나옵니다. <b>모의고사</b>는 항상 같은 문제, <b>변형</b>은 누를 때마다 맞는 지문과 틀린 지문이 바뀌고 순서도 섞입니다. “기출 유형” 표시는 그 주제나 형식이 나온 시험이며, 문제 자체는 현행 조문으로 새로 만들었습니다.</div>'+
   (/^http/.test(location.protocol)?'<div class="row" style="margin-top:14px"><a class="btn" href="../">조문 보기</a><a class="btn" href="../quiz/">장별 퀴즈</a></div>':'');
   if(on!=null){const e=$('#c'+(on+1));e&&e.scrollIntoView({block:'center'})}else scrollTo(0,0);
 }
@@ -158,22 +164,23 @@ function boxes(o){
   return h;
 }
 function exam(){
-  const n=Q.length,i=S.at,o=Q[i],done=Object.keys(S.ans).length;
+  const n=Q.length,i=S.at,o=Q[i],an=S.ans[i],sh=an!=null,hit=an===o.ans,good=Q.filter((x,k)=>S.ans[k]===x.ans).length,done=Object.keys(S.ans).length;
   M.innerHTML='<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><h1>'+esc(DATA[S.ci].n)+' 모의고사</h1><div class="sub">'+(S.sub?'틀린 문제 다시 풀기':S.seed?'변형':'기본')+' · 권장 '+n+'분</div></div><button id="quit" style="flex:none">나가기</button></div>'+
-  '<div class="bar"><i style="width:'+done/n*100+'%"></i></div><div class="meta"><span>'+(i+1)+' / '+n+' (푼 문제 '+done+')</span><span id="tm">'+mmss(S.sec)+'</span></div>'+
+  '<div class="bar"><i style="width:'+done/n*100+'%"></i></div><div class="meta"><span>'+(i+1)+' / '+n+' (푼 문제 '+done+', 맞힌 문제 '+good+')</span><span id="tm">'+mmss(S.sec)+'</span></div>'+
   '<section class="card"><div>'+tags(o.q)+'</div><div class="q">'+(i+1)+'. '+stem(o.q)+'</div>'+boxes(o)+
-  '<div class="opts'+(o.num?' n':'')+'">'+o.opts.map((t,k)=>'<button class="opt" data-o="'+k+'" aria-pressed="'+(S.ans[i]===k)+'"><b>'+NUM[k]+'</b><span>'+esc(t)+'</span></button>').join('')+'</div></section>'+
-  '<div class="row" style="justify-content:space-between"><button id="prev"'+(i?'':' disabled')+'>이전 문제</button>'+(i<n-1?'<button id="next" class="pri">다음 문제</button>':'<button id="sub" class="pri">제출하고 채점</button>')+'</div>'+
-  '<section class="card"><div class="pal">'+Q.map((_,k)=>'<button data-j="'+k+'" aria-label="'+(k+1)+'번'+(S.ans[k]!=null?' 답함':'')+'" class="'+(S.ans[k]!=null?'a ':'')+(k===i?'cur':'')+'">'+(k+1)+'</button>').join('')+'</div>'+
-  (i<n-1?'<div class="row" style="margin-top:12px"><button id="sub">제출하고 채점</button></div>':'')+'<div id="ask"></div></section>';
+  '<div class="opts'+(o.num?' n':'')+'">'+o.opts.map((t,k)=>'<button class="opt'+(sh?k===o.ans?' ok':k===an?' bad':'':'')+'" data-o="'+k+'" aria-pressed="'+(an===k)+'"'+(sh?' disabled':'')+'><b>'+NUM[k]+'</b><span>'+esc(t)+'</span></button>').join('')+'</div>'+(sh?'<div class="vd'+(hit?'':' x')+'" role="status">'+(hit?'정답입니다.':'틀렸습니다. 정답은 '+NUM[o.ans]+'입니다.')+'</div>':'')+'</section>'+
+  '<div class="row" style="justify-content:space-between"><button id="prev"'+(i?'':' disabled')+'>이전 문제</button>'+(i<n-1?'<button id="next" class="pri">다음 문제</button>':'<button id="sub" class="pri">결과 보기</button>')+'</div>'+
+  (sh?'<section class="card r'+(hit?'':' x')+'"><h2>해설</h2><div class="ex">'+explain(o)+'</div></section>':'')+
+  '<section class="card"><div class="pal">'+Q.map((_,k)=>'<button data-j="'+k+'" aria-label="'+(k+1)+'번'+(S.ans[k]!=null?(S.ans[k]===Q[k].ans?' 정답':' 오답'):'')+'" class="'+(S.ans[k]!=null?(S.ans[k]===Q[k].ans?'o ':'x '):'')+(k===i?'cur':'')+'">'+(k+1)+'</button>').join('')+'</div>'+
+  (i<n-1?'<div class="row" style="margin-top:12px"><button id="sub">그만 풀고 결과 보기</button></div>':'')+'<div id="ask"></div></section>';
   tick(true);
 }
 function go(i){if(i<0||i>=Q.length)return;S.at=i;save();exam();scrollTo(0,0)}
-function pick(k){const o=Q[S.at];if(!o||k>=o.opts.length)return;if(S.ans[S.at]===k)delete S.ans[S.at];else S.ans[S.at]=k;save();const y=scrollY;exam();scrollTo(0,y)}
+function pick(k){const o=Q[S.at];if(!o||k>=o.opts.length||S.ans[S.at]!=null)return;S.ans[S.at]=k;save();const y=scrollY;exam();scrollTo(0,y)}
 function trySub(){
   const left=Q.map((_,i)=>i).filter(i=>S.ans[i]==null);
   if(!left.length)return result();
-  $('#ask').innerHTML='<div class="warn">아직 안 푼 문제가 '+left.length+'개 있습니다 ('+left.slice(0,8).map(i=>i+1).join(', ')+(left.length>8?' …':'')+'번). 안 푼 문제는 틀린 것으로 채점합니다.<div class="row" style="margin-top:8px"><button data-j="'+left[0]+'">안 푼 문제로</button><button id="force" class="pri">그대로 채점</button></div></div>';
+  $('#ask').innerHTML='<div class="warn">아직 안 푼 문제가 '+left.length+'개 있습니다 ('+left.slice(0,8).map(i=>i+1).join(', ')+(left.length>8?' …':'')+'번). 안 푼 문제는 틀린 것으로 채점합니다.<div class="row" style="margin-top:8px"><button data-j="'+left[0]+'">안 푼 문제로</button><button id="force" class="pri">그대로 결과 보기</button></div></div>';
   $('#ask').scrollIntoView({block:'nearest'});
 }
 function diff(x){ /* 틀린 지문: 바꾼 말은 지우고 원문을 표시 */
